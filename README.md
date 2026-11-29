@@ -10,65 +10,110 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/presets.png" alt="Theme presets" width="250" />
+  <a href="https://chromewebstore.google.com/detail/kdamchficcbjbpjlkoikmjhgbhdfmmgi"><img src="docs/readme/add-to-chrome.png" alt="Add to Chrome - free, also works on Edge" width="300" /></a>
   &nbsp;
-  <img src="docs/screenshots/colors.png" alt="Custom colours with a readability check" width="250" />
-  &nbsp;
-  <img src="docs/screenshots/typography.png" alt="Typeface picker" width="250" />
+  <a href="https://youtu.be/syNVmUObqnM"><img src="docs/readme/watch-demo.png" alt="Watch the demo - 18-second video" width="300" /></a>
 </p>
 
-https://github.com/user-attachments/assets/2d77eba9-4c1e-48ee-ab37-5b505a3c04bc
+<p align="center">
+  <img src="https://img.shields.io/chrome-web-store/v/kdamchficcbjbpjlkoikmjhgbhdfmmgi?style=flat-square&label=version&labelColor=1c1a1e&color=F2A6BC" alt="Version" />
+  <img src="https://img.shields.io/chrome-web-store/users/kdamchficcbjbpjlkoikmjhgbhdfmmgi?style=flat-square&labelColor=1c1a1e&color=F2A6BC" alt="Users" />
+  <img src="https://img.shields.io/chrome-web-store/rating/kdamchficcbjbpjlkoikmjhgbhdfmmgi?style=flat-square&labelColor=1c1a1e&color=F2A6BC" alt="Rating" />
+</p>
 
----
+<br />
 
-## Features
+<p align="center">
+  <img src="docs/readme/screens.webp" width="100%" alt="The Bb Atelier popup: themes, custom colors, fonts and text size, course covers, and the theme gallery" />
+</p>
 
-- **12 presets**: six light and six dark, from Blossom and Lilac to Midnight and Neon City. Hover any preset to preview it on the page.
-- **Your own colours**: background, accent, sidebar and text, with a live readability check.
-- **Light and dark, automatically**: keep one light and one dark theme and follow your device's mode.
-- **Typefaces**: 20 bundled fonts, or upload your own.
-- **Course covers**: upload an image, then move, scale and rotate it to fit the banner.
-- **Everywhere in Ultra**: courses, organizations, grades and progress charts, messages, calendar, and the sign-in and sign-out pages.
-- **Saved themes and backups**: save looks you love, and export or import everything as one file.
+## What you can do
 
-## Install
+<img src="docs/readme/icons/moon.svg" width="18" height="18" alt="" align="top" />&nbsp; **Dark mode** - Easier on your eyes during late-night study sessions.<br />
+<img src="docs/readme/icons/palette.svg" width="18" height="18" alt="" align="top" />&nbsp; **12 themes** - Six light and six dark, from Blossom and Lilac to Midnight and Neon City.<br />
+<img src="docs/readme/icons/pipette.svg" width="18" height="18" alt="" align="top" />&nbsp; **Your own colors** - Pick the background, accent, sidebar and text, with a readability check.<br />
+<img src="docs/readme/icons/sun-moon.svg" width="18" height="18" alt="" align="top" />&nbsp; **Light and dark, automatically** - Keep one of each and follow your device's mode.<br />
+<img src="docs/readme/icons/type.svg" width="18" height="18" alt="" align="top" />&nbsp; **Fonts and text size** - 20 built-in typefaces or your own, and bigger or smaller text.<br />
+<img src="docs/readme/icons/image.svg" width="18" height="18" alt="" align="top" />&nbsp; **Course covers** - Upload any image (GIFs too), then move, scale and rotate it to fit.<br />
+<img src="docs/readme/icons/users.svg" width="18" height="18" alt="" align="top" />&nbsp; **Theme gallery** - Use themes other students made, or share yours.<br />
+<img src="docs/readme/icons/archive.svg" width="18" height="18" alt="" align="top" />&nbsp; **Save and back up** - Keep the looks you love and export everything as one file.
 
-**Chrome Web Store**: coming soon.
+It works across all of Ultra: courses, organizations, grades and progress charts, messages, calendar, and the sign-in pages.
 
-**From source**
+## Your privacy
 
-1. Install [Node.js](https://nodejs.org) 22.13 or newer, then run:
-   ```sh
-   npm install
-   npm run build
-   ```
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Choose **Load unpacked** and select this folder.
+- **No accounts, ads, analytics or tracking.**
+- Your themes, fonts and covers **stay in your browser**.
+- Bb Atelier **never collects** your courses, grades, messages or assignments.
+- Something leaves your browser only when you choose to: browsing or sharing in the theme gallery, or sending feedback.
 
-Works on Chrome and other Chromium browsers.
+<details>
+<summary><strong>Why each permission is needed</strong></summary>
+<br />
 
-## Use
+| Permission                    | Why                                                  |
+| ----------------------------- | ---------------------------------------------------- |
+| Blackboard sites              | Apply your theme to the pages you open               |
+| `storage`, `unlimitedStorage` | Save your themes, fonts, covers and images on device |
+| `activeTab`, `scripting`      | Reconnect to an open Blackboard tab after an update  |
+| Optional site access          | Only for a school address you add yourself           |
 
-Open Blackboard, click the Bb Atelier icon and pick a preset. Changes apply instantly, without reloading the page.
+</details>
 
-Bb Atelier works on Qatar University's Blackboard and on `*.blackboard.com`. For another school, open **Settings → Advanced** and connect its Blackboard address.
+Read the full [privacy policy](https://ashldny.github.io/bb-atelier/privacy.html).
 
-## Privacy
+## Questions
 
-- Your themes, fonts and covers stay in your browser's extension storage.
-- Bb Atelier has no analytics, no tracking and no accounts.
-- Feedback is sent only when you press **Send**, and it carries nothing but your note.
+<details>
+<summary><strong>Does it work at my school?</strong></summary>
+<br />
+Bb Atelier works right away on <strong>Qatar University's Blackboard</strong> and any school on <strong><code>*.blackboard.com</code></strong>.
+<br /><br />
+If your school uses its own address, open <strong>Settings → Advanced</strong> in the extension and add it. Bb Atelier only asks for access to that one address.
+</details>
 
-| Permission                    | Why                                                 |
-| ----------------------------- | --------------------------------------------------- |
-| Blackboard sites              | Apply your theme to the pages you open              |
-| `storage`, `unlimitedStorage` | Save your themes, fonts, covers and image library   |
-| `activeTab`, `scripting`      | Reconnect to an open Blackboard tab after an update |
-| Optional site access          | Only for a school address you connect yourself      |
+<details>
+<summary><strong>Is it free?</strong></summary>
+<br />
+Yes, completely free, with no ads.
+</details>
 
-Read the full [privacy policy](PRIVACY.md).
+<details>
+<summary><strong>Can other people see my theme?</strong></summary>
+<br />
+No. Your theme only changes Blackboard in your own browser. Classmates and instructors see Blackboard as usual. A theme is only public if you share it to the gallery yourself.
+</details>
 
-## Development
+<details>
+<summary><strong>Something looks off on a page</strong></summary>
+<br />
+Blackboard changes its pages now and then. Use <strong>About → Send feedback</strong> in the extension or <a href="https://github.com/ashldny/bb-atelier/issues">open an issue</a> and say which page it is. A screenshot helps a lot.
+</details>
+
+<details>
+<summary><strong>How do I go back to the normal Blackboard look?</strong></summary>
+<br />
+Flip the switch at the top of the Bb Atelier popup to turn customization off. Flip it back on whenever you like, and your theme is still there.
+</details>
+
+## Feedback and ideas
+
+Found a bug or have an idea? Use **About → Send feedback** in the extension, or [open an issue](https://github.com/ashldny/bb-atelier/issues).
+
+Enjoying Bb Atelier? A [review on the Chrome Web Store](https://chromewebstore.google.com/detail/kdamchficcbjbpjlkoikmjhgbhdfmmgi) helps other students find it.
+
+<details>
+<summary><strong>For developers</strong></summary>
+<br />
+
+Build from source with [Node.js](https://nodejs.org) 22.13 or newer:
+
+```sh
+npm install
+npm run build
+```
+
+Then open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select this folder.
 
 ```sh
 npm run dev     # rebuild on change
@@ -79,8 +124,12 @@ npm run package # build, then zip the store upload to dist/bb-atelier-<version>.
 
 `content.js` and `background.js` are build output, so edit the files in `src/` instead. [AGENTS.md](AGENTS.md) explains how the theme system is organised.
 
-## Feedback
+</details>
 
-Found a bug or have an idea? Use **About → Send feedback** in the extension, or [open an issue](https://github.com/ashldny/bb-atelier/issues).
+<br />
 
-<p align="center"><sub>Made by Ashley Danoy, a computer science student at Qatar University.</sub></p>
+<p align="center">
+  <sub>Made by Ashley Danoy, a computer science student at Qatar University.<br />
+  Bb Atelier is an independent project, not affiliated with or endorsed by Blackboard Inc. or Anthology Inc.<br />
+  Feature icons from <a href="https://lucide.dev">Lucide</a> (ISC license).</sub>
+</p>
