@@ -166,6 +166,8 @@ export function createHub(initialSync = {}, initialLocal = {}) {
           return hub.permission !== false;
         },
         contains: async () => hub.permission !== false,
+        remove: async () => true,
+        onAdded: event(),
         onRemoved: event(),
       },
     };
@@ -281,6 +283,7 @@ export async function createBackground(hub) {
   dom.window.eval(await bundle('src/background.js'));
   await dom.window.chrome.runtime.sendMessage({ action: 'initializeStorage' });
   return {
+    window: dom.window,
     close() {
       dom.window.chrome.dispose();
       dom.window.close();

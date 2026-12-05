@@ -52,6 +52,15 @@ test('borders follow the hue-matched page border', () => {
     'color-mix(in srgb, var(--page-border), var(--page-text-1) 23%)'
   );
   assert.equal(remapValue('border-top-color', '#c23e37'), null);
+  // A near-black CSS triangle (dropdown caret) is ink, not a hairline.
+  assert.equal(
+    remapValue('border-top-color', 'rgb(38, 38, 38)'),
+    'color-mix(in srgb, var(--page-text-1), var(--page-bg) 10%)'
+  );
+  assert.equal(
+    remapValue('border-inline-end-color', '#cdcdcd'),
+    'color-mix(in srgb, var(--page-bg), var(--page-border) 98%)'
+  );
 });
 
 test('institution brand and Ultra UI blue follow the accent, keeping shade relations', () => {
@@ -216,7 +225,10 @@ test('grades charts, pills and gradebook markers follow the theme', async () => 
   assert.match(css, /svg\[color="#a234b5" i\] \{\s*color: var\(--accent-on-page\)/);
   assert.doesNotMatch(css, /muiltr-|makeStyles/);
   const { buildCourseColorCss } = await import('../src/theme/courseColors.js');
-  assert.match(buildCourseColorCss(), /\.panel-wrap\.course-color-2 \{ border-top-color: var\(--course-color-2\)/);
+  assert.match(
+    buildCourseColorCss(),
+    /\.panel-wrap\.course-color-2 \{ border-top-color: var\(--course-color-2\)/
+  );
   // Ultra purple (tab indicators) follows the accent like Ultra blue.
   assert.equal(remapValue('background-color', 'rgb(162, 52, 181)'), 'var(--accent-surface)');
 });
@@ -231,4 +243,10 @@ test('match my device picks the slot for the device mode and falls back safely',
   assert.equal(resolvePalette(on, true).pageBg, '#1a1a1a', 'missing dark slot keeps current');
   const bad = { ...on, lightPalette: { pageBg: 'red', accent: '#000000' } };
   assert.equal(resolvePalette(bad, false).pageBg, '#1a1a1a', 'invalid slot is ignored');
+});
+
+test('Learn Original link blue and teal follow the accent', () => {
+  assert.equal(remapValue('color', 'rgb(24, 116, 164)'), 'var(--accent-on-page)');
+  assert.equal(remapValue('color', 'rgb(32, 117, 163)'), 'var(--accent-on-page)');
+  assert.match(remapValue('background-color', 'rgb(0, 173, 208)'), /--accent-surface/);
 });

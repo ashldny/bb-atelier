@@ -12,6 +12,20 @@
         <h1>
           <img class="brand-mark" src="icons/icon128.svg" alt="" width="22" height="22" />Bb Atelier
         </h1>
+        <button
+          class="about-btn"
+          id="aboutBtn"
+          type="button"
+          title="About"
+          aria-controls="tab-about"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4M12 8h.01" />
+          </svg>
+          <span class="sr-only">About</span>
+        </button>
       </div>
       <div class="header-actions">
         <!-- A small dot; its text is read by screen readers and shown as a tooltip. -->
@@ -75,6 +89,21 @@
       </button>
       <button
         class="tab-btn"
+        data-tab="attendance"
+        title="Attendance"
+        role="tab"
+        aria-selected="false"
+        aria-controls="tab-attendance"
+        tabindex="-1"
+      >
+        <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4" />
+        </svg>
+        <span class="sr-only">Attendance</span>
+      </button>
+      <button
+        class="tab-btn"
         data-tab="settings"
         title="Settings"
         role="tab"
@@ -83,24 +112,12 @@
         tabindex="-1"
       >
         <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4" />
+          <path
+            d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.6a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.6a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2Z"
+          />
+          <circle cx="12" cy="12" r="3" />
         </svg>
         <span class="sr-only">Settings</span>
-      </button>
-      <button
-        class="tab-btn"
-        data-tab="about"
-        title="About"
-        role="tab"
-        aria-selected="false"
-        aria-controls="tab-about"
-        tabindex="-1"
-      >
-        <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 16v-4M12 8h.01" />
-        </svg>
-        <span class="sr-only">About</span>
       </button>
       <span class="tab-indicator" aria-hidden="true"></span>
     </nav>
@@ -112,12 +129,7 @@
       <div class="rate-nudge" id="rateNudge" role="region" aria-label="Rate Bb Atelier" hidden>
         <p>Enjoying Bb Atelier? A quick rating helps other students find it.</p>
         <div class="rate-nudge-actions">
-          <a
-            class="btn primary"
-            id="rateNudgeLink"
-            href="#"
-            target="_blank"
-            rel="noopener"
+          <a class="btn primary" id="rateNudgeLink" href="#" target="_blank" rel="noopener"
             >Rate it</a
           ><button class="btn quiet" id="rateNudgeLater" type="button">Not now</button>
         </div>
@@ -297,16 +309,14 @@
             <div class="panel">
               <div class="panel-heading">
                 <span class="panel-title">Custom fonts</span>
+                <button class="btn tiny" id="fontUploadBtn" type="button">Upload font</button>
               </div>
               <ul
                 class="custom-font-list"
                 id="customFontList"
                 aria-label="Your uploaded fonts"
               ></ul>
-              <div class="custom-font-row">
-                <span class="custom-font-name" id="customFontName">No custom font yet</span>
-                <button class="btn secondary" id="fontUploadBtn" type="button">Upload font</button>
-              </div>
+              <span class="custom-font-name" id="customFontName">No custom font yet</span>
               <p class="fine-print">TTF, OTF, WOFF or WOFF2 · up to 512 KB</p>
             </div>
             <input type="file" id="fontUpload" accept=".ttf,.otf,.woff,.woff2" hidden />
@@ -429,7 +439,9 @@
           <legend class="sr-only">Edit course cover</legend>
           <!-- Whole image with the course banner's frame on top (coverCrop.js) -->
           <div id="courseCoverPreview" class="cover-preview">
-            <span class="cover-placeholder">Give this course a new view.</span>
+            <span class="cover-placeholder"
+              >Give this course a new view.<br />Animated GIFs work too, up to 8 MB.</span
+            >
             <div class="crop-stage" id="cropStage" hidden>
               <img id="coverImage" alt="Course cover image" />
               <div
@@ -457,7 +469,6 @@
             ><button class="btn quiet" id="coverUrlBtn">Use a URL</button
             ><button class="btn quiet danger" id="removeCoverBtn">Remove</button>
           </div>
-          <p class="hint cover-hint">Tip: animated GIFs work too, up to 8 MB.</p>
           <div id="coverUrlInput" class="inline-form" hidden>
             <label class="field-label" for="coverUrlField">Image URL</label>
             <input type="url" id="coverUrlField" placeholder="https://example.com/image.jpg" />
@@ -473,32 +484,23 @@
             hidden
           />
         </fieldset>
-        <section class="section">
+        <!-- Saved images, one click from the course above (coverLibrary.js). -->
+        <section class="cover-library" aria-labelledby="libraryTitle">
           <div class="section-heading">
-            <h2>Image library</h2>
-            <button class="btn quiet" id="uploadLibraryBtn">Add images</button>
+            <h2 id="libraryTitle">Your images</h2>
+            <span class="hint">Click one to use it</span>
           </div>
-          <div id="libraryGrid" class="library-grid"></div>
-          <div id="libraryPager" class="library-pager" hidden>
+          <div class="library-strip" id="libraryStrip">
             <button
-              class="icon-btn"
-              id="libraryPrevBtn"
+              class="library-add"
+              id="uploadLibraryBtn"
               type="button"
-              aria-label="Previous page"
-              title="Previous page"
+              title="Add images"
+              aria-label="Add images to your library"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
-            <span id="libraryPageLabel" class="library-page-label" aria-live="polite"></span>
-            <button
-              class="icon-btn"
-              id="libraryNextBtn"
-              type="button"
-              aria-label="Next page"
-              title="Next page"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-            </button>
+            <div id="libraryGrid" class="library-items" role="list"></div>
           </div>
           <div class="button-row cover-cleanup">
             <button class="btn tiny danger" id="resetAllCoversBtn" type="button" disabled>
@@ -513,6 +515,57 @@
             hidden
           />
         </section>
+      </section>
+
+      <section class="tab-content" data-tab="attendance" id="tab-attendance" role="tabpanel" hidden>
+        <!-- One switch: on shows the list here and the card on the Activity Stream. -->
+        <section class="section first-section att-switch-section">
+          <div class="att-switch-row">
+            <h2 id="attendanceTitle">Attendance</h2>
+            <label class="master-toggle">
+              <span class="sr-only">Show attendance</span>
+              <input type="checkbox" id="attendanceToggle" role="switch" />
+              <span class="toggle-slider" aria-hidden="true"></span>
+            </label>
+          </div>
+          <p class="hint" id="attendanceOff">
+            See your absences and how many you have left in each course this semester, here and on
+            your Activity Stream. Bb Atelier reads them from Qwickly Attendance, so Chrome will ask
+            to let it open qwickly.tools.
+          </p>
+        </section>
+        <div id="attendanceOn" hidden>
+          <section class="section">
+            <div class="section-heading">
+              <h2 class="att-heading">
+                This semester <span class="att-term" id="attendanceTerm"></span>
+              </h2>
+              <div class="att-meta">
+                <span class="att-updated" id="attendanceUpdated"></span>
+                <button
+                  class="icon-btn att-refresh"
+                  id="attendanceRefreshBtn"
+                  type="button"
+                  aria-label="Refresh attendance"
+                  title="Refresh attendance"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <ul class="att-list" id="attendanceList"></ul>
+          </section>
+          <section class="section" id="attendanceLimitsSection" hidden>
+            <h2>Your limits</h2>
+            <p class="hint">
+              For courses without a limit on Qwickly. Enter the most absences allowed; one more
+              means FB.
+            </p>
+            <div class="att-limits" id="attendanceLimits"></div>
+          </section>
+        </div>
       </section>
 
       <section class="tab-content" data-tab="settings" id="tab-settings" role="tabpanel" hidden>
@@ -563,10 +616,18 @@
         </details>
       </section>
 
-      <section class="tab-content" data-tab="about" id="tab-about" role="tabpanel" hidden>
+      <!-- Opened from the info button beside the header logo, not from the tab bar. -->
+      <section
+        class="tab-content"
+        data-tab="about"
+        id="tab-about"
+        role="region"
+        aria-labelledby="aboutName"
+        hidden
+      >
         <div class="about-card">
           <img class="about-mark" src="icons/icon128.svg" alt="" width="34" height="34" />
-          <h2 class="about-name">Bb Atelier</h2>
+          <h2 class="about-name" id="aboutName">Bb Atelier</h2>
           <p class="settings-version" id="versionLabel"></p>
         </div>
         <section class="section about-section">
@@ -581,12 +642,7 @@
             feature? Send me a note!
           </p>
           <div class="about-actions">
-            <a
-              class="btn primary"
-              id="rateStoreLink"
-              href="#"
-              target="_blank"
-              rel="noopener"
+            <a class="btn primary" id="rateStoreLink" href="#" target="_blank" rel="noopener"
               >Rate Bb Atelier</a
             ><button class="btn secondary" id="feedbackBtn" type="button">Send feedback</button>
           </div>

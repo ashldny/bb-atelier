@@ -1,6 +1,11 @@
 import { DEFAULT_SETTINGS } from './utils/constants.js';
 import { domainToPattern } from './utils/domains.js';
 import { migrateLegacyStorage } from './utils/migrations.js';
+import {
+  openAttendanceSetup,
+  refreshAttendance,
+  syncAttendanceAccess,
+} from './background/attendance.js';
 
 const CUSTOM_ID = 'bb-atelier-custom';
 let registration = Promise.resolve();
@@ -55,6 +60,7 @@ async function initialize() {
   const saved = await chrome.storage.sync.get(['customMode', 'pageBg', 'accent', 'navbar']);
   if (!Object.keys(saved).length) await chrome.storage.sync.set(DEFAULT_SETTINGS);
   await reconcileDomain();
+  await syncAttendanceAccess();
 }
 
 function ensureInitialized() {
@@ -73,7 +79,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
     reconcileDomain().catch((error) => console.warn('[BbAtelier] Custom site:', error.message));
   }
 });
+chrome.permissions.onAdded.addListener(() => {
+  syncAttendanceAccess().catch(() => {});
+});
 chrome.permissions.onRemoved.addListener(async () => {
+  syncAttendanceAccess().catch(() => {});
   try {
     const { bbTheme } = await chrome.storage.sync.get('bbTheme');
     const pattern = domainToPattern(bbTheme?.customDomain);
@@ -96,6 +106,18 @@ chrome.runtime.onMessage.addListener((message, _sender, respond) => {
   if (message?.action === 'syncCustomDomain') {
     reconcileDomain()
       .then(respond)
+      .catch((error) => respond({ success: false, error: error.message }));
+    return true;
+  }
+  if (message?.action === 'refreshAttendance') {
+    refreshAttendance(message)
+      .then((data) => respond({ success: true, data }))
+      .catch((error) => respond({ success: false, error: error.message }));
+    return true;
+  }
+  if (message?.action === 'openAttendanceSetup') {
+    openAttendanceSetup()
+      .then(() => respond({ success: true }))
       .catch((error) => respond({ success: false, error: error.message }));
     return true;
   }

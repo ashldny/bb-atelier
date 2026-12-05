@@ -34,6 +34,11 @@ const ROLES = {
   'border-right-color': 'border',
   'border-bottom-color': 'border',
   'border-left-color': 'border',
+  // Logical longhands (border-inline-end etc.) stay logical in the CSSOM.
+  'border-inline-start-color': 'border',
+  'border-inline-end-color': 'border',
+  'border-block-start-color': 'border',
+  'border-block-end-color': 'border',
   'outline-color': 'border',
   'column-rule-color': 'border',
   'text-decoration-color': 'border',
@@ -62,6 +67,17 @@ export const ULTRA_UI_FAMILIES = [
   [
     [162, 52, 181],
     [197, 117, 210],
+  ],
+  // Learn Original (old-UI courses, theme.css/shared.css): link blue, teal headers,
+  // the cyan menu puller and focus rings.
+  [
+    [24, 116, 164],
+    [32, 117, 163],
+    [1, 117, 140],
+    [1, 134, 158],
+    [18, 143, 168],
+    [0, 173, 208],
+    [30, 200, 234],
   ],
 ];
 
@@ -190,6 +206,9 @@ export function mapColor(rgba, role, brandOf = createBrandMatcher()) {
   if (neutral && a < 1) {
     return `color-mix(in srgb, var(--page-border), var(--page-text-1) ${pct(a * 100, 60)}%)`;
   }
+  // Solid near-black borders are drawn as ink, not as hairlines: CSS triangles
+  // (dropdown carets), strong outlines and focus rings. They follow the page text.
+  if (neutral) return ink(pct(L * 70, 45));
   return null;
 }
 

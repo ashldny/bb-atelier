@@ -50,6 +50,9 @@ Current canonical messages (popup → content):
 - `applyCover { courseId, imageUrl?, position?, crop? }` / `removeCover { courseId }` — `crop = { x, y, scale, rotate, aspect }` (percent of image; see `utils/covers.js`)
 - `enableAll` / `disableAll`
 - `auditTheme` → `{ checked, issues[{ path, prop, color, source, count }] }` (Settings → Theme coverage)
+- `refreshAttendance` → content loads this semester's courses from Blackboard and forwards them to the background
+
+Content/popup → background: `refreshAttendance { domain, uuid, term, courses[{ id, name }], force }` (fields optional from the popup: cached ones are reused) and `openAttendanceSetup`. Attendance state lives in storage (`attendance`, `attendanceAccess` in local; `attendancePrefs` in sync), see `utils/attendance.js`.
 
 Content must `sendResponse({ success: true })` and `return true`.
 
@@ -77,11 +80,12 @@ npm run lint           # eslint + web-ext lint — zero errors
 manifest.json              # MV3 manifest (permissions, host_permissions, CSP)
 popup.html / style.css     # Popup shell (420px, 3 tabs)
 src/content-entry.js       # Content script source (native theme engine)
-src/popup/{popup,tabs,theme,savedThemes,gallery,shareTheme,themePreview,swatchMarkup,logoLoader,courseCovers,coverCrop,customSelect,dialog,fonts,textScale,settings}.js
-src/theme/{presets,palette,cssBuilder,colorUtils,colorRemap,themeOptions,gradesCss,courseChromeCss,panelsCss,controlsCss}.js
-src/content/{styles,theme,ruleRemapper,covers,fonts,textScale,streamIcons}.js
+src/popup/{popup,tabs,attendance,theme,savedThemes,gallery,shareTheme,themePreview,swatchMarkup,logoLoader,courseCovers,coverCrop,customSelect,dialog,fonts,textScale,settings}.js
+src/theme/{presets,palette,cssBuilder,colorUtils,colorRemap,inlineInk,themeOptions,gradesCss,courseChromeCss,panelsCss,controlsCss,closeButtonsCss,learnOriginalCss}.js
+src/content/{styles,theme,ruleRemapper,covers,fonts,textScale,streamIcons,learnMenu,attendance,attendanceCard}.js
+src/background/attendance.js   # Qwickly attendance refresh (fetch, then background-tab fallback)
 src/messaging/{themeMessaging,galleryApi}.js   # galleryApi = the only module that calls the gallery backend
-src/utils/{constants,sanitization,ui,covers,customFonts,fontCatalog,galleryConfig}.js
+src/utils/{attendance,constants,sanitization,ui,covers,customFonts,fontCatalog,galleryConfig}.js
 supabase/migrations/       # Theme gallery schema (anon may only call gallery_* functions)
 Fonts/ / icons/            # Static assets (do not edit without design review)
 ```

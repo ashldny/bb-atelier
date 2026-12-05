@@ -118,7 +118,8 @@ export function auditTheme() {
   let checked = 0;
   for (const el of document.body?.querySelectorAll('*') || []) {
     if (checked >= MAX_ELEMENTS) break;
-    if (el.closest('svg, img, video, canvas, iframe, [data-bb-cover]')) continue;
+    // Media, covers and the extension's own attendance card (its status colours are meant).
+    if (el.closest('svg, img, video, canvas, iframe, [data-bb-cover], #bb-attendance')) continue;
     const rect = el.getBoundingClientRect();
     if (rect.width < 4 || rect.height < 4) continue;
     const style = getComputedStyle(el);

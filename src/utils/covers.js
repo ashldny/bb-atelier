@@ -70,26 +70,60 @@ export function normalizeCoverEntry(entry) {
 }
 
 // "(Fall_2026_CMAI480_16504_L52) Computer Vision L52" → "Computer Vision": drop the leading
-// course code in brackets and a trailing section code (L52, B51, …).
-const COURSE_CODE = /^\s*\([^)]*\)\s*/;
+// course code in brackets and the section after the title (L52, B51, 144, …). The section is
+// read from the code's last part when there is one, so number-only sections go too.
+const COURSE_CODE = /^\s*\(([^)]*)\)\s*/;
 const SECTION = /\s+[A-Z]{1,2}\d{1,3}\s*$/;
+// Labels Blackboard prints beside the name on some course cards.
+const VIEW_LABEL = /\s+Original Course View\s*$/i;
+
+const tidy = (name) =>
+  String(name || '')
+    .trim()
+    .replace(VIEW_LABEL, '');
+
+function sectionOf(name) {
+  const full = tidy(name);
+  const fromCode = full.match(COURSE_CODE)?.[1].split('_').pop();
+  if (fromCode && full.endsWith(` ${fromCode}`)) return fromCode;
+  return full.match(SECTION)?.[0].trim() || '';
+}
 
 export function shortCourseName(name) {
-  const full = String(name || '').trim();
-  const short = full.replace(COURSE_CODE, '').replace(SECTION, '').trim();
+  const full = tidy(name);
+  const section = sectionOf(full);
+  let short = full.replace(COURSE_CODE, '');
+  if (section && short.endsWith(` ${section}`)) short = short.slice(0, -section.length - 1);
+  short = short.trim();
   return short || full;
 }
 
-/** Short names for a course list; two sections of one course keep their section code. */
+// QU section codes: L… is the lecture, B… the lab.
+function sectionKind(section) {
+  if (/^B\d/.test(section)) return 'Lab';
+  if (/^L\d/.test(section)) return 'Lecture';
+  return '';
+}
+
+/** Short names for a course list. Two sections of one course read "Title · Lab" and
+ * "Title · Lecture"; the section code is only shown when that still leaves a tie. */
 export function shortCourseNames(courses) {
-  const counts = new Map();
+  const tally = (names) => {
+    const counts = new Map();
+    names.forEach((name) => counts.set(name, (counts.get(name) || 0) + 1));
+    return counts;
+  };
   const shorts = courses.map((course) => shortCourseName(course.name));
-  shorts.forEach((name) => counts.set(name, (counts.get(name) || 0) + 1));
-  return shorts.map((name, index) => {
-    if (counts.get(name) === 1) return name;
-    const full = String(courses[index].name || '')
-      .replace(COURSE_CODE, '')
-      .trim();
-    return full || name;
+  const shortCounts = tally(shorts);
+  const kinds = shorts.map((name, index) => {
+    if (shortCounts.get(name) === 1) return name;
+    const kind = sectionKind(sectionOf(courses[index].name));
+    return kind ? `${name} · ${kind}` : name;
+  });
+  const kindCounts = tally(kinds);
+  return kinds.map((name, index) => {
+    if (kindCounts.get(name) === 1) return name;
+    const section = sectionOf(courses[index].name);
+    return section ? `${shorts[index]} · ${section}` : name;
   });
 }

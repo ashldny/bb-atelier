@@ -435,9 +435,13 @@ test('a settings backup carries covers with their crop frame and the device-mode
   assert.deepEqual(page.errors, []);
 });
 
-test('about tab feedback opens an in-popup dialog and never opens a mail app', async (t) => {
+test('about opens from the header and its feedback never opens a mail app', async (t) => {
   const page = await setup(t);
-  page.document.querySelector('.tab-btn[data-tab="about"]').click();
+  assert.equal(page.document.querySelector('.tab-btn[data-tab="about"]'), null);
+  page.$('aboutBtn').click();
+  assert.equal(page.$('tab-about').hidden, false);
+  assert.equal(page.document.querySelector('.tab-btn.active'), null);
+  assert.equal(page.$('aboutBtn').getAttribute('aria-expanded'), 'true');
   assert.match(page.$('versionLabel').textContent, /^Version /);
   assert.equal(page.document.querySelector('a[href^="mailto:"]'), null);
   page.$('feedbackBtn').click();
@@ -447,6 +451,11 @@ test('about tab feedback opens an in-popup dialog and never opens a mail app', a
   await waitFor(() => /Write a note first/.test(page.$('feedbackStatus').textContent));
   page.$('feedbackCancel').click();
   assert.equal(page.$('feedbackDialog').hidden, true);
+  // Pressing the button again returns to the tab that was open.
+  page.$('aboutBtn').click();
+  assert.equal(page.$('tab-about').hidden, true);
+  assert.equal(page.document.querySelectorAll('.tab-btn.active').length, 1);
+  assert.equal(page.$('aboutBtn').getAttribute('aria-expanded'), 'false');
   assert.deepEqual(page.errors, []);
 });
 

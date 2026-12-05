@@ -195,6 +195,49 @@ h1 {
   align-items: center;
   gap: 8px;
 }
+/* Info button beside the logo: opens About (tabs.js). */
+.header > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.about-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--popup-text-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+.about-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.about-btn:hover,
+.about-btn.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.about-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* No tab is selected while About shows. */
+.tab-nav[data-idle] .tab-indicator {
+  opacity: 0;
+}
 .brand-mark {
   width: 22px;
   height: 22px;
@@ -213,33 +256,29 @@ h1 {
   transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
   pointer-events: none;
 }
-/* Main nav: a solid pill floating over the bottom of the popup, with a light rim and
-   an accent glow that glides to the active tab with a small spring overshoot. */
+/* Main nav: a bar along the bottom edge of the popup (last in the column, though it
+   comes right after the header in the markup), with an accent-glow pill that glides to
+   the active tab with a small spring overshoot. */
 .tab-nav {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 14px;
+  position: relative;
+  order: 1;
   z-index: 20;
   isolation: isolate;
   display: flex;
-  height: 54px;
-  padding: 5px;
+  flex-shrink: 0;
+  height: 58px;
+  padding: 6px 10px;
   overflow: hidden;
-  border: 1px solid #ffffff1f;
-  border-radius: 27px /* full pill: half of the 54px height */;
+  border-top: 1px solid var(--popup-border);
   background: var(--popup-surface);
-  box-shadow:
-    0 10px 28px #00000066,
-    inset 0 1px 0 #ffffff14;
 }
 .tab-nav .tab-indicator {
-  --nav-pad: 5px;
-  top: 5px;
-  bottom: 5px;
+  --nav-pad: 10px;
+  top: 6px;
+  bottom: 6px;
   z-index: 0;
   overflow: hidden;
-  border-radius: 22px /* concentric with the nav: 27px - 5px padding */;
+  border-radius: 22px /* a full pill: half of the 44px it fills */;
   background:
     radial-gradient(
       120% 90% at 50% 120%,
@@ -349,19 +388,19 @@ h1 {
 main {
   flex: 1;
   min-height: 0;
-  /* Room for the floating nav, which content scrolls behind. */
-  padding-bottom: 64px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #505057 transparent;
 }
-/* Covers tab and Typography: still scroll with wheel/trackpad, but without a visible
-   scrollbar. */
+/* Covers, Attendance and Typography: still scroll with wheel/trackpad, but without a
+   visible scrollbar. */
 main:has(#tab-covers:not([hidden])),
+main:has(#tab-attendance:not([hidden])),
 main:has(#tab-theme:not([hidden]) #sub-font:not([hidden])) {
   scrollbar-width: none;
 }
 main:has(#tab-covers:not([hidden]))::-webkit-scrollbar,
+main:has(#tab-attendance:not([hidden]))::-webkit-scrollbar,
 main:has(#tab-theme:not([hidden]) #sub-font:not([hidden]))::-webkit-scrollbar {
   display: none;
 }
@@ -898,12 +937,6 @@ textarea::placeholder {
   line-height: 1.15;
   color: var(--popup-text);
 }
-.custom-font-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
 .custom-font-name {
   min-width: 0;
   overflow: hidden;
@@ -993,11 +1026,6 @@ textarea::placeholder {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-.cover-hint {
-  margin: 8px 0 0;
-  text-align: center;
-  font-size: 11.5px;
 }
 .section-heading > .hint {
   margin: 0;
@@ -1114,8 +1142,8 @@ textarea::placeholder {
 }
 .cover-preview {
   position: relative;
-  height: 220px;
-  margin-top: 16px;
+  height: 172px;
+  margin-top: 12px;
   border-radius: 8px;
   border: 1px dashed #505057;
   overflow: hidden;
@@ -1127,6 +1155,8 @@ textarea::placeholder {
 .cover-placeholder {
   color: var(--popup-text-muted);
   font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
   padding: 16px;
 }
 .cover-preview.has-image {
@@ -1198,73 +1228,126 @@ textarea::placeholder {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.library-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.cover-library {
+  margin-top: 18px;
+}
+.cover-library .section-heading h2 {
+  margin: 0;
+}
+.cover-library:has(.library-empty) .section-heading .hint {
+  visibility: hidden;
+}
+/* One sideways row: the Add tile, then saved images (coverLibrary.js). */
+.library-strip {
+  display: flex;
   gap: 8px;
-  margin: 12px 0;
+  margin-top: 10px;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--popup-border) transparent;
+}
+.library-items {
+  display: flex;
+  gap: 8px;
+}
+.library-add,
+.library-choose {
+  flex: none;
+  width: 84px;
+  height: 56px;
+  border-radius: 8px;
+  scroll-snap-align: start;
+}
+.library-add {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px dashed #505057;
+  background: var(--popup-surface);
+  color: var(--popup-text-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.library-add:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.library-add svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 .library-empty {
-  grid-column: 1 / -1;
-  padding: 14px 0;
-  color: var(--popup-text-muted);
-  font-size: 12.5px;
-}
-.library-pager {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: -4px 0 4px;
-}
-.library-pager[hidden] {
-  display: none;
-}
-.library-pager .icon-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-}
-.library-pager .icon-btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.library-page-label {
-  min-width: 44px;
-  text-align: center;
+  align-self: center;
+  max-width: 220px;
+  margin: 0;
   color: var(--popup-text-muted);
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
 }
 .library-item {
   position: relative;
-  min-width: 0;
+  flex: none;
 }
 .library-choose {
   display: block;
-  width: 100%;
-  height: 68px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
   overflow: hidden;
   background: var(--popup-surface);
+  cursor: pointer;
+}
+.library-choose:hover,
+.library-choose:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .library-choose img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+/* Remove: a small x on the thumbnail, shown on hover or keyboard focus. */
 .remove-library {
-  width: 100%;
-  background: transparent;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
   border: 0;
-  padding: 6px;
-  color: var(--popup-text-muted);
-  font-size: 12.5px;
+  border-radius: 50%;
+  background: #000000b3;
+  color: #fff;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.library-item:hover .remove-library,
+.remove-library:focus-visible {
+  opacity: 1;
 }
 .remove-library:hover {
-  color: var(--danger);
+  background: var(--danger);
+}
+.remove-library svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 .settings-field {
   display: flex;
@@ -1399,7 +1482,7 @@ input[type='radio'] {
 }
 .bb-toast {
   position: fixed;
-  bottom: 80px;
+  bottom: 70px;
   left: 20px;
   right: 20px;
   padding: 12px 14px;
@@ -1507,10 +1590,14 @@ input[type='radio'] {
   margin-bottom: 6px;
 }
 #sub-font .font-preview {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
   margin-top: 10px;
-  padding: 12px 14px;
+  padding: 8px 14px;
   border-radius: 10px;
   background: var(--popup-surface);
+  line-height: 1.35;
 }
 .text-scale-value {
   margin-left: auto;
@@ -1564,10 +1651,22 @@ input[type='range']:focus-visible {
   outline-offset: 6px;
 }
 #sub-font .font-preview > span {
+  flex: none;
   font-size: 28px;
 }
+/* Upload sits in the Custom fonts heading; the file limits go under the list. */
+#sub-font .custom-font-name {
+  display: block;
+}
+#sub-font .custom-font-name[hidden] {
+  display: none;
+}
 #sub-font .fine-print {
-  margin-top: 6px;
+  margin: 4px 0 0;
+  text-align: left;
+}
+#sub-font .custom-font-list {
+  margin-bottom: 4px;
 }
 
 /* Anonymous feedback dialog (about.js) */
@@ -1602,8 +1701,8 @@ input[type='range']:focus-visible {
 /* Typeface / Text size / Custom fonts: three sections split by a hairline with room
    on both sides, so each reads as its own group without boxing the page in. */
 #sub-font .panel + .panel {
-  margin-top: 18px;
-  padding-top: 16px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--popup-border);
 }
 .cover-cleanup {
@@ -1828,4 +1927,240 @@ a.btn.primary {
 .rate-nudge .btn {
   min-height: 32px;
   padding: 5px 12px;
+}
+
+/* ─── Attendance tab: same rows as the Activity Stream card, on the popup's type scale ─── */
+.att-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.att-updated {
+  color: var(--popup-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.att-heading {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.att-refresh.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+.att-refresh svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.att-refresh.spinning svg {
+  animation: att-spin 1s linear infinite;
+}
+@keyframes att-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.att-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 12px;
+  margin: 12px 0 0;
+  padding: 4px 14px;
+  border: 1px solid var(--popup-border);
+  border-radius: 10px;
+  background: var(--popup-surface);
+  list-style: none;
+}
+.att-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  row-gap: 8px;
+  padding: 12px 0 4px;
+}
+.att-row:last-child {
+  padding-bottom: 10px;
+}
+.att-course {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.att-code {
+  color: var(--popup-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.att-name {
+  /* Wrap to a second line rather than cut a course name short. */
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-field);
+  font-weight: 500;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* Absences, slash and limit sit in fixed slots so counts line up on the slash. */
+.att-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.att-num {
+  min-width: 2ch;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: right;
+}
+.att-num.is-empty {
+  color: var(--popup-text-muted);
+  font-weight: 500;
+}
+.att-of,
+.att-max {
+  color: var(--popup-text-muted);
+  font-size: var(--text-label);
+}
+.att-max {
+  min-width: 2ch;
+}
+.att-count .is-ghost {
+  visibility: hidden;
+}
+.att-pill {
+  --att-tone: var(--popup-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--att-tone) 16%, transparent);
+  color: color-mix(in srgb, var(--att-tone) 80%, var(--popup-text));
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.att-pill[data-tone='ok'] {
+  --att-tone: var(--success);
+}
+.att-pill[data-tone='warn'] {
+  --att-tone: #f0b350;
+}
+.att-pill[data-tone='bad'] {
+  --att-tone: var(--danger);
+}
+.att-pill[data-tone='warn']::before,
+.att-pill[data-tone='bad']::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--att-tone);
+  content: '';
+}
+.att-pill[data-tone='over'] {
+  background: #d23b3b;
+  color: #fff;
+}
+button.att-pill[data-tone='action'] {
+  border: 1px dashed var(--popup-border);
+  background: transparent;
+  color: var(--popup-text-muted);
+  font-weight: 500;
+}
+button.att-pill[data-tone='action']:hover,
+button.att-pill[data-tone='action']:focus-visible {
+  border-style: solid;
+  color: var(--popup-text);
+}
+.att-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--popup-raised);
+}
+.att-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+}
+.att-row[data-level='warn'] .att-bar span {
+  background: #f0b350;
+}
+.att-row[data-level='limit'] .att-bar span,
+.att-row[data-level='over'] .att-bar span {
+  background: var(--danger);
+}
+.att-empty {
+  grid-column: 1 / -1;
+  padding: 10px 0;
+  color: var(--popup-text-muted);
+  font-size: 12.5px;
+}
+.att-empty.is-error {
+  padding: 4px 0 10px;
+  color: var(--danger);
+}
+.att-term {
+  color: var(--popup-text-muted);
+  font-weight: 500;
+}
+.att-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.att-switch-row h2 {
+  margin: 0;
+}
+.att-switch-section .hint {
+  margin: 6px 0 0;
+}
+.att-limits {
+  display: grid;
+  gap: 8px;
+}
+.att-limit-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.att-limit-row .att-course {
+  flex: 1;
+}
+.att-limit {
+  width: 72px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--popup-border);
+  border-radius: 7px;
+  background: var(--popup-surface);
+  color: var(--popup-text);
+  font: inherit;
+  font-size: var(--text-field);
+  font-weight: 500;
+  text-align: center;
+}
+.att-limit:focus {
+  border-color: #6b6470;
+  outline: none;
 }

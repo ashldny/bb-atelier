@@ -4,6 +4,12 @@ import { beforeNextPaint, cancelBeforeNextPaint } from '../utils/frame.js';
 
 const CARD = '.element-card, [class*="course-element"], [class*="course-card"], article';
 const BANNER = '.course-banner';
+const TITLES = ['.js-course-title-element', '.course-title', 'h4', '[class*="title"]'];
+// The banner at the top of an open course's outline (Ultra's <course-banner> element).
+const HERO = 'course-banner';
+// Blackboard's own darkening under the course title, kept over the cover.
+const HERO_SHADE =
+  'linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 78%,rgb(0,0,0) 100%)';
 
 function courseId(card) {
   const displayed = card.querySelector('.multi-column-course-id')?.textContent.trim();
@@ -11,6 +17,28 @@ function courseId(card) {
   const href =
     card.querySelector('a[href*="/course"], a[href*="/courses/"]')?.getAttribute('href') || '';
   return href.match(/(?:\/courses\/|\/ultra\/course\/)(_?\d+(?:_\d+)?)/)?.[1] || null;
+}
+
+// The open course's cover key. Cards key covers by the displayed course id
+// ("Fall_2026_CMPS307_12824") or the URL id ("_203967_1"); the open course shows its URL
+// id and, in brackets in the title, the course id plus section ("…_12824_L51").
+function openCourseKey(covers) {
+  const fromUrl = location.pathname.match(/\/ultra\/courses\/(_\d+_\d+)\//)?.[1];
+  const titles = `${document.title} ${document.querySelector('course-page-header')?.textContent || ''}`;
+  const codes = [...titles.matchAll(/\(([^()\s]+)\)/g)].map((match) => match[1]);
+  return Object.keys(covers).find(
+    (key) =>
+      normalizeCoverEntry(covers[key]).imageUrl &&
+      (key === fromUrl || codes.some((code) => code === key || code.startsWith(`${key}_`)))
+  );
+}
+
+// The hero's painted layer is an unnamed (hashed) div: take the first one Blackboard
+// gives a background image, so no class name is needed.
+function heroLayer(host) {
+  for (const div of host.querySelectorAll('div'))
+    if (getComputedStyle(div).backgroundImage.includes('url(')) return div;
+  return null;
 }
 
 function containingCourse(element) {
@@ -27,9 +55,10 @@ export function scrapeCourses() {
     const card = containingCourse(banner);
     const id = card && courseId(card);
     if (!id || courses.has(id)) return;
-    const name = card.querySelector(
-      '.course-title, .js-course-title-element, h4, [class*="title"]'
-    )?.textContent;
+    // Tried in order (a selector list would match by DOM order): the inner heading holds
+    // just the name, while the title link around it also carries labels such as
+    // "Original Course View".
+    const name = TITLES.map((selector) => card.querySelector(selector)).find(Boolean)?.textContent;
     // Banner shape lets the popup draw a crop frame that matches this page's cards.
     const box = banner.getBoundingClientRect();
     const aspect =
@@ -45,15 +74,19 @@ export function scrapeCourses() {
 
 // Cropped covers draw the whole image on ::before, scaled so the frame's width fills the
 // banner, then rotated about the banner centre: frame centre (x%, y%) lands in the middle.
-function imageRule(selector, entry) {
+// `shade` (the course-page hero) keeps a gradient over the image for the title on top.
+function imageRule(selector, entry, shade = '') {
   const url = cssUrl(entry.imageUrl);
+  const after = shade
+    ? `${selector}::after{content:''!important;position:absolute!important;inset:0!important;background:${shade}!important;pointer-events:none!important;z-index:0!important;}`
+    : `${selector}::after{background:none!important;}`;
   if (!entry.crop)
-    return `${selector}{background:${url} var(--bb-cover-position,50% 50%)/cover no-repeat!important;}
+    return `${selector}{background:${shade ? `${shade},` : ''}${url} var(--bb-cover-position,50% 50%)/cover no-repeat!important;}
 ${selector} img{visibility:hidden!important;}
 ${selector}::before,${selector}::after{background:none!important;}`;
   return `${selector}{background:none!important;position:relative!important;overflow:hidden!important;}
 ${selector} img{visibility:hidden!important;}
-${selector}::after{background:none!important;}
+${after}
 ${selector}::before{content:''!important;display:block!important;position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:var(--bb-crop-w,100%)!important;height:auto!important;max-width:none!important;aspect-ratio:var(--bb-crop-ar,1.5)!important;background:${url} center/100% 100% no-repeat!important;transform-origin:0 0!important;transform:var(--bb-crop-t,translate(-50%,-50%))!important;opacity:1!important;pointer-events:none!important;z-index:0!important;}`;
 }
 
@@ -82,7 +115,12 @@ export function createCoverController(styles) {
         if (!element) continue;
         const card = containingCourse(element);
         if (card) pending.add(card);
-        else if (element.matches?.(BANNER) || element.querySelector?.(BANNER)) pending.add(element);
+        else if (
+          element.matches?.(`${BANNER}, ${HERO}`) ||
+          element.querySelector?.(`${BANNER}, ${HERO}`)
+        )
+          pending.add(element);
+        else if (element.closest?.(HERO)) pending.add(element.closest(HERO));
       }
     }
     if (pending.size && !timer) timer = beforeNextPaint(flush);
@@ -97,6 +135,17 @@ export function createCoverController(styles) {
       if (id && entry.imageUrl) {
         if (banner.dataset.bbCover !== id) banner.dataset.bbCover = id;
       } else if (banner.hasAttribute('data-bb-cover')) banner.removeAttribute('data-bb-cover');
+    }
+    const hosts = root.matches?.(HERO) ? [root] : root.querySelectorAll(HERO);
+    if (!hosts.length) return;
+    const id = openCourseKey(covers);
+    for (const host of hosts) {
+      const layer = host.querySelector('[data-bb-cover-hero]') || heroLayer(host);
+      if (!layer) continue;
+      layer.setAttribute('data-bb-cover-hero', '');
+      if (id) {
+        if (layer.dataset.bbCover !== id) layer.dataset.bbCover = id;
+      } else if (layer.hasAttribute('data-bb-cover')) layer.removeAttribute('data-bb-cover');
     }
   }
 
@@ -129,15 +178,20 @@ export function createCoverController(styles) {
         if (!entry.imageUrl) continue;
         const styleId = `bb-cover-style-${encodeURIComponent(id)}`;
         const positionId = `bb-cover-position-${encodeURIComponent(id)}`;
-        const selector = `.course-banner[data-bb-cover="${CSS.escape(id)}"]`;
+        const card = `.course-banner[data-bb-cover="${CSS.escape(id)}"]`;
+        const hero = `[data-bb-cover-hero][data-bb-cover="${CSS.escape(id)}"]`;
         // The heavy image rule only changes with the image or mode; drags rewrite the
         // small position rule.
         const key = `${entry.crop ? 'crop' : 'cover'}|${entry.imageUrl}`;
         if (appliedImages.get(styleId) !== key) {
-          styles.set(styleId, imageRule(selector, entry));
+          styles.set(
+            styleId,
+            `${imageRule(card, entry)}
+${imageRule(hero, entry, HERO_SHADE)}`
+          );
           appliedImages.set(styleId, key);
         }
-        styles.set(positionId, positionRule(selector, entry));
+        styles.set(positionId, positionRule(`${card},${hero}`, entry));
         nextIds.add(styleId);
         nextIds.add(positionId);
       }

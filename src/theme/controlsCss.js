@@ -14,6 +14,7 @@
 //    • Scrollbars: Blackboard leaves every scroller on the browser's light default.
 //      scrollbar-color is inherited, so the page sets it once; the sidebar and
 //      header bars override it with navbar colours.
+//    • Qwickly Attendance's icon: a dark <img> from qwickly.tools (img[src]).
 //  Hooks: .MuiOutlinedInput-root.Mui-focused, symbol + colour attributes,
 //  .messages-off (no hashed classes).
 // ═════════════════════════════════════════════════════════
@@ -83,6 +84,12 @@ symbol :is([fill="#c56fd5" i], [fill="#a234b5" i]) {
 }
 symbol :is([stroke="#c56fd5" i], [stroke="#a234b5" i]) {
   stroke: var(--accent-on-page) !important;
+}
+
+/* Qwickly Attendance icon: a near-black SVG <img> hosted by Qwickly, invisible on dark
+   pages. Redrawn in the page text's grey, like the outline's own icons. */
+img[src*="qwickly.tools/" i][src*="icon" i] {
+  filter: var(--page-icon-filter);
 }
 `;
 }

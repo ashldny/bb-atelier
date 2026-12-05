@@ -15,8 +15,22 @@ import {
   sidebarShade,
   borderShade,
   shade,
+  hexToRgb,
+  rgbToHex,
 } from './colorUtils.js';
 import { courseColorTokens } from './courseColors.js';
+
+/** Grey level (0–1) of a colour, for an invert() filter that redraws black in that grey. */
+function greyLevel(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  return Math.round(((r + g + b) / 765) * 100) / 100;
+}
+
+/** The colour whose difference blend with white is exactly `hex` (255 − each channel). */
+function inverse(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  return rgbToHex(255 - r, 255 - g, 255 - b);
+}
 
 /**
  * Generate a full palette object from user-chosen colors
@@ -231,6 +245,16 @@ export function derivePalette(pageBg, accent, navbarChoice, pageText) {
     // Blackboard's logo artwork is white; darken it on a light sidebar.
     '--logo-filter': isDark(navbarBg) ? 'none' : 'brightness(0) opacity(0.85)',
     '--page-logo-filter': dark ? 'none' : 'brightness(0) opacity(0.85)',
+    // Dark third-party icon images (Qwickly) in the page text's grey on dark pages.
+    '--page-icon-filter': dark ? `brightness(0) invert(${greyLevel(pageText1)})` : 'none',
+    // Light third-party pages we cannot style (institution page HTML modules, cross-origin
+    // iframes: Chrome only honours plain filters and blend modes there). The frame is
+    // difference-blended over the page colour's inverse, so its white lands exactly on the
+    // page background (tinted themes included) and its black on that inverse; the wrapper's
+    // hue-rotate then turns brand colours back to their own hue. See panelsCss.js.
+    '--page-embed-backdrop': dark ? inverse(bg) : 'transparent',
+    '--page-embed-blend': dark ? 'difference' : 'normal',
+    '--page-embed-filter': dark ? 'hue-rotate(180deg)' : 'none',
     // Brand
     '--palette-mode': dark ? 'dark' : 'light',
     '--palette-brand-main': brandMain,

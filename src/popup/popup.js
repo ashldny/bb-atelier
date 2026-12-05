@@ -8,6 +8,7 @@ import { initRatePrompt } from './ratePrompt.js';
 import { initCourseCovers } from './courseCovers.js';
 import { initSettingsTab } from './settingsTab.js';
 import { initCoverageAudit } from './coverageAudit.js';
+import { initAttendance } from './attendance.js';
 import { initCustomSelects } from './customSelect.js';
 import { DEFAULT_SETTINGS } from '../utils/constants.js';
 import { setToastPreference, showToast } from '../utils/ui.js';
@@ -48,6 +49,7 @@ async function boot() {
     initSettingsTab(sync);
     initCoverageAudit();
     initAbout();
+    initAttendance().catch((error) => console.warn('[BbAtelier] Attendance:', error));
     initRatePrompt().catch(() => {});
     // Course discovery runs on demand when its tab opens.
     await initCourseCovers();

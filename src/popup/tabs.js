@@ -14,11 +14,14 @@ export function initTabGroup(buttonSelector, panelSelector, attribute, initial) 
       const selected = panel.dataset[attribute] === button.dataset[attribute];
       panel.classList.toggle('active', selected);
       panel.hidden = !selected;
-      panel.setAttribute('aria-labelledby', `nav-${panel.dataset[attribute]}`);
+      // A panel without a tab (About, opened from the header) keeps its own label.
+      if (buttons.some((item) => item.dataset[attribute] === panel.dataset[attribute]))
+        panel.setAttribute('aria-labelledby', `nav-${panel.dataset[attribute]}`);
     });
     // Slide the group's indicator (line or pill) under the active tab. Index-based CSS
     // math keeps it correct even while the group sits in a hidden panel.
     const nav = button.parentElement;
+    delete nav.dataset.idle;
     nav.style.setProperty('--tab-count', String(buttons.length));
     nav.style.setProperty('--tab-index', String(buttons.indexOf(button)));
     if (focus) button.focus();
@@ -44,10 +47,49 @@ export function initTabGroup(buttonSelector, panelSelector, attribute, initial) 
     });
   });
   activate(buttons.find((button) => button.dataset[attribute] === initial) || buttons[0]);
+  return {
+    activate,
+    get active() {
+      return buttons.find((button) => button.classList.contains('active'));
+    },
+  };
+}
+
+// About opens from the info button beside the header logo. While it shows, no tab is
+// selected; any tab (or the button again) brings the tabs back.
+function initAbout(tabs) {
+  const opener = document.getElementById('aboutBtn');
+  const panel = document.getElementById('tab-about');
+  if (!opener || !panel) return;
+  let previous = null;
+  function setOpen(open) {
+    opener.setAttribute('aria-expanded', String(open));
+    opener.classList.toggle('active', open);
+  }
+  opener.addEventListener('click', () => {
+    if (!panel.hidden) {
+      tabs.activate(previous || document.querySelector('.tab-btn'));
+      return;
+    }
+    previous = tabs.active;
+    document.querySelectorAll('.tab-btn').forEach((button) => {
+      button.classList.remove('active');
+      button.setAttribute('aria-selected', 'false');
+    });
+    document.querySelectorAll('.tab-content').forEach((item) => {
+      item.classList.toggle('active', item === panel);
+      item.hidden = item !== panel;
+    });
+    document.querySelector('.tab-nav').dataset.idle = '';
+    setOpen(true);
+  });
+  document.addEventListener('bb-tab-change', (event) => {
+    if (event.detail.group === 'tab') setOpen(false);
+  });
 }
 
 export function initTabs(initial = 'theme') {
-  initTabGroup('.tab-btn', '.tab-content', 'tab', initial);
+  initAbout(initTabGroup('.tab-btn', '.tab-content', 'tab', initial));
   document.addEventListener('bb-tab-change', (event) => {
     if (event.detail.group === 'tab')
       chrome.storage.local.set({ activeTab: event.detail.value }).catch(() => {});

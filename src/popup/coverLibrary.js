@@ -26,43 +26,38 @@ export function addToLibrary(dataUrl) {
   );
 }
 
-// Two rows of three thumbnails per page keeps the Covers tab short.
-const PAGE_SIZE = 6;
+const SVG = 'http://www.w3.org/2000/svg';
+function closeIcon() {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(SVG, 'path');
+  path.setAttribute('d', 'M18 6 6 18M6 6l12 12');
+  svg.appendChild(path);
+  return svg;
+}
 
+// The library is one sideways-scrolling row under the cover editor, led by an Add tile.
 export function initCoverLibrary(getCourse, saveCover) {
   let library = [];
-  let page = 0;
-  const pager = document.getElementById('libraryPager');
-  const pageLabel = document.getElementById('libraryPageLabel');
-  const prevBtn = document.getElementById('libraryPrevBtn');
-  const nextBtn = document.getElementById('libraryNextBtn');
-  function renderPager(pageCount) {
-    pager.hidden = pageCount <= 1;
-    pageLabel.textContent = `${page + 1} / ${pageCount}`;
-    prevBtn.disabled = page === 0;
-    nextBtn.disabled = page >= pageCount - 1;
-  }
+  const strip = document.getElementById('libraryStrip');
   function render() {
     const grid = document.getElementById('libraryGrid');
     grid.replaceChildren();
     document.getElementById('clearLibraryBtn').disabled = !library.length;
-    const pageCount = Math.max(1, Math.ceil(library.length / PAGE_SIZE));
-    page = Math.min(page, pageCount - 1);
-    renderPager(pageCount);
     if (!library.length) {
       const empty = document.createElement('p');
       empty.className = 'library-empty';
-      empty.textContent = 'No saved images yet.';
+      empty.textContent = 'Save images here to reuse them on any course.';
       grid.appendChild(empty);
       return;
     }
-    const start = page * PAGE_SIZE;
-    library.slice(start, start + PAGE_SIZE).forEach((item, offset) => {
-      const index = start + offset;
+    library.forEach((item, index) => {
       const url = sanitizeUrl(item.dataUrl, { imageOnly: true });
       if (!url) return;
       const wrapper = document.createElement('div');
       wrapper.className = 'library-item';
+      wrapper.setAttribute('role', 'listitem');
       const choose = document.createElement('button');
       choose.type = 'button';
       choose.className = 'library-choose';
@@ -79,8 +74,9 @@ export function initCoverLibrary(getCourse, saveCover) {
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'remove-library';
-      remove.textContent = 'Remove';
+      remove.title = 'Remove from library';
       remove.setAttribute('aria-label', `Remove image ${index + 1} from library`);
+      remove.appendChild(closeIcon());
       remove.addEventListener('click', () =>
         updateStored('local', 'coverLibrary', (items = []) =>
           items.filter((entry) => entry.id !== item.id)
@@ -90,6 +86,19 @@ export function initCoverLibrary(getCourse, saveCover) {
       grid.appendChild(wrapper);
     });
   }
+  // A mouse wheel scrolls the row sideways while it can; at either end the page scrolls.
+  strip.addEventListener(
+    'wheel',
+    (event) => {
+      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      const max = strip.scrollWidth - strip.clientWidth;
+      const next = Math.min(max, Math.max(0, strip.scrollLeft + event.deltaY));
+      if (next === strip.scrollLeft) return;
+      strip.scrollLeft = next;
+      event.preventDefault();
+    },
+    { passive: false }
+  );
   chrome.storage.local.get('coverLibrary').then((data) => {
     library = data.coverLibrary || [];
     render();
@@ -97,19 +106,12 @@ export function initCoverLibrary(getCourse, saveCover) {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.coverLibrary) {
       const next = changes.coverLibrary.newValue || [];
-      // Jump to the last page when images are added so the new ones are visible.
-      if (next.length > library.length) page = Math.ceil(next.length / PAGE_SIZE) - 1;
+      const added = next.length > library.length;
       library = next;
       render();
+      // New images go on the end of the row: bring them into view.
+      if (added) strip.scrollLeft = strip.scrollWidth;
     }
-  });
-  prevBtn.addEventListener('click', () => {
-    page -= 1;
-    render();
-  });
-  nextBtn.addEventListener('click', () => {
-    page += 1;
-    render();
   });
   const input = document.getElementById('libraryUpload');
   document.getElementById('uploadLibraryBtn').addEventListener('click', () => input.click());

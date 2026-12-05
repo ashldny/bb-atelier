@@ -47,27 +47,49 @@ function ensureDefs() {
   document.body.append(root);
 }
 
-function tintLogos() {
+// Blackboard sets the logo as an inline style, sometimes after the element is first
+// rendered (an empty or placeholder URL first, the uploaded logo once its xid
+// resolves). Read the inline value, which our own CSS never hides, so the layer can
+// follow every change instead of freezing the first URL it saw.
+function logoImage(logo) {
+  const image = logo.style.backgroundImage || getComputedStyle(logo).backgroundImage;
+  return image && /^url\(/.test(image) ? image : '';
+}
+
+function tintLogos(watch) {
   for (const logo of document.querySelectorAll(LOGO_SELECTOR)) {
-    if (logo.querySelector(`:scope > .${LAYER_CLASS}`)) continue;
-    const image = getComputedStyle(logo).backgroundImage;
-    if (!image || image === 'none' || !/^url\(/.test(image)) continue;
-    const layer = document.createElement('span');
-    layer.className = LAYER_CLASS;
-    layer.setAttribute('aria-hidden', 'true');
-    layer.style.backgroundImage = image;
-    logo.append(layer);
+    watch(logo);
+    const image = logoImage(logo);
+    let layer = logo.querySelector(`:scope > .${LAYER_CLASS}`);
+    if (!image) {
+      layer?.remove();
+      continue;
+    }
+    if (!layer) {
+      layer = document.createElement('span');
+      layer.className = LAYER_CLASS;
+      layer.setAttribute('aria-hidden', 'true');
+      logo.append(layer);
+    }
+    if (layer.style.backgroundImage !== image) layer.style.backgroundImage = image;
   }
 }
 
 export function createLogoTint() {
   let observer = null;
   let timer = 0;
+  // Logos are few: watch their own style attribute rather than every style change on the page.
+  let watched = new WeakSet();
 
+  function watch(logo) {
+    if (watched.has(logo)) return;
+    watched.add(logo);
+    observer?.observe(logo, { attributes: true, attributeFilter: ['style'] });
+  }
   function run() {
     timer = 0;
     ensureDefs();
-    tintLogos();
+    tintLogos(watch);
   }
   function schedule() {
     if (!timer) timer = beforeNextPaint(run);
@@ -83,6 +105,7 @@ export function createLogoTint() {
     stop() {
       observer?.disconnect();
       observer = null;
+      watched = new WeakSet();
       cancelBeforeNextPaint(timer);
       timer = 0;
       document.querySelectorAll(`.${LAYER_CLASS}`).forEach((el) => el.remove());

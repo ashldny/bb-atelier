@@ -35,6 +35,8 @@ import { buildLoginCss } from './loginCss.js';
 import { buildGradesCss } from './gradesCss.js';
 import { buildPanelsCss } from './panelsCss.js';
 import { buildControlsCss } from './controlsCss.js';
+import { buildLearnOriginalCss } from './learnOriginalCss.js';
+import { buildCloseButtonsCss } from './closeButtonsCss.js';
 
 /**
  * Build the complete theme CSS string from palette overrides
@@ -114,6 +116,16 @@ export function buildFullThemeCss(overrides, darkOverrides, staticVars) {
 .element-card .element-details .name a {
   color: var(--page-text-1);
 }
+/* Closed/Private/Complete overlay on course card banners. Blackboard inks it with
+   --palette-primary-contrastText over a black scrim, but that token is the text ON
+   primary-filled buttons, so it is near-black in dark themes. A Tier 2 rule (not a
+   palette change) keeps those buttons right: a page-toned scrim and the page text. */
+.course-banner .course-statuses {
+  background-color: color-mix(in srgb, var(--page-bg) 62%, transparent) !important;
+}
+.course-banner .course-statuses .course-status {
+  color: var(--page-text-1) !important;
+}
 /* SUPERSEDES earlier broad rule: .stream-item .js-title-link, [class*="stream-item"] .js-title-link */
 
 /* Activity stream "Filter" label sits on the field's top outline. Rather than paint a
@@ -189,7 +201,7 @@ export function buildFullThemeCss(overrides, darkOverrides, staticVars) {
   background-color: var(--page-bg-hover);
 }
 
-/* ACCENT (panel X buttons follow their container instead: see panelsCss.js) */
+/* ACCENT (close X buttons: see closeButtonsCss.js) */
 .color-selection-live-mode .active.base-navigation-button-content,
 .color-selection-live-mode .active .integration-navigation-button-content {
   background-color: var(--accent-surface) !important;
@@ -381,6 +393,6 @@ bb-ui-pagehelp .js-page-help .ms-Button.ms-Button--icon:is([aria-expanded='true'
 
   // Page-specific Tier 2 modules, each documented in its own file.
   const tier2 = [buildCourseColorCss, buildCourseChromeCss, buildLoginCss, buildGradesCss];
-  lines.push(...[...tier2, buildPanelsCss, buildControlsCss].map((build) => build()));
+  lines.push(...[...tier2, buildPanelsCss, buildControlsCss, buildLearnOriginalCss, buildCloseButtonsCss].map((build) => build()));
   return purgeDarkReaderCss(lines.join('\n'));
 }

@@ -9,7 +9,8 @@
 //  already remapped to the accent by Tier 3).
 //
 //  Hooks (read from the live site; no hashed classes):
-//    • .bb-course-navigation course-page-header header — top bar (courses + orgs)
+//    • .bb-course-navigation course-page-header header — top bar (courses + orgs);
+//      old-UI courses put it in .classic-learn-wrapper instead
 //    • .bb-course-navigation [role="toolbar"] — tab bar (its aria-label is
 //      "Course Navigation" or "Organization Navigation", so it is not used)
 //    • a[data-analytics-id="course.header.home"] — home button
@@ -19,9 +20,11 @@
 //  !important: the hashed CSS-in-JS rules and their Tier 3 mirrors win otherwise.
 // ═════════════════════════════════════════════════════════
 
-const HEADER = '.bb-course-navigation course-page-header header';
+// Old-UI (Learn Original) courses wrap the same header in .classic-learn-wrapper.
+const COURSE_SHELL = ':is(.bb-course-navigation, .classic-learn-wrapper)';
+const HEADER = `${COURSE_SHELL} course-page-header header`;
 const TOOLBAR = '.bb-course-navigation [role="toolbar"]';
-const HOME = '.bb-course-navigation a[data-analytics-id="course.header.home"]';
+const HOME = `${COURSE_SHELL} a[data-analytics-id="course.header.home"]`;
 const SWITCHER = '[aria-labelledby^="course.header.course-switcher"] .MuiPaper-root';
 
 export function buildCourseChromeCss() {
