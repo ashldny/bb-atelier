@@ -4,7 +4,14 @@
   "description": "Dark mode, themes, fonts, course covers and attendance tracking for Blackboard Ultra. Use and share themes made by other students.",
   "version": "2.3",
   "manifest_version": 3,
-  "permissions": ["activeTab", "storage", "unlimitedStorage", "scripting"],
+  "permissions": [
+    "activeTab",
+    "storage",
+    "unlimitedStorage",
+    "scripting",
+    "offscreen",
+    "declarativeNetRequestWithHostAccess"
+  ],
   "optional_host_permissions": ["*://*/*"],
   "host_permissions": [
     "*://elearning.qu.edu.qa/*",

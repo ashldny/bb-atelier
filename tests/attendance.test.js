@@ -29,6 +29,13 @@ test('a course without a limit on Qwickly has a null limit', () => {
   assert.deepEqual(parseQwicklyPage(record('')), { absences: 9, limit: null });
 });
 
+test('a record without an absence counter means no absences', () => {
+  // Qwickly hides "Absences:" while the count is zero.
+  const page = `<html><body><p>Course Absence Limit: 3,5,10</p><h3>Attendance Record</h3>
+<table id="studentRecordTable"><tr><td>Dec 01</td><td>Present</td></tr></table></body></html>`;
+  assert.deepEqual(parseQwicklyPage(page), { absences: 0, limit: 10 });
+});
+
 test('a course whose instructor has not set attendance up is recognised', () => {
   const page = '<h2>Attendance Not Configured</h2><p>The instructor has not set up attendance.</p>';
   assert.deepEqual(parseQwicklyPage(page), { notConfigured: true });

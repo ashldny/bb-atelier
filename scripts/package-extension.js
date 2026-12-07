@@ -18,6 +18,7 @@ const INCLUDE = [
   'background.js',
   'content.js',
   'popup.html',
+  'offscreen.html', // hidden page that reads Qwickly attendance without a tab
   'style.css',
   'icons',
   'src', // popup.html loads src/popup/popup.js as an unbundled ES module

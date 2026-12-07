@@ -1,7 +1,7 @@
 // Background attendance refresh. Each course's Qwickly link passes through Blackboard to
 // sign in and lands on the student record page. A plain fetch is tried first; if Chrome
-// does not carry the sign-in through it, the page is opened in a background tab instead,
-// which follows the redirects exactly like a click does, read, and closed.
+// does not carry the sign-in through it, the link is loaded in a hidden frame instead
+// (see qwicklyFrame.js), which follows the redirects like a click does. No tab is opened.
 import {
   ATTENDANCE_ACCESS_KEY,
   ATTENDANCE_KEY,
@@ -12,8 +12,8 @@ import {
   parseQwicklyPage,
   qwicklyUrl,
 } from '../utils/attendance.js';
+import { readInFrames } from './qwicklyFrame.js';
 
-const TAB_TIMEOUT = 25000;
 let running = null;
 
 const hasAccess = () => chrome.permissions.contains({ origins: QWICKLY_ORIGINS });
@@ -56,71 +56,6 @@ async function viaFetch(url) {
   }
 }
 
-function waitForRecord(tabId) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      const error = new Error('Qwickly took too long');
-      error.timedOut = true;
-      finish(error);
-    }, TAB_TIMEOUT);
-    function finish(error) {
-      clearTimeout(timer);
-      chrome.tabs.onUpdated.removeListener(listener);
-      chrome.tabs.onRemoved.removeListener(closed);
-      if (error) reject(error);
-      else resolve();
-    }
-    function listener(id, info, tab) {
-      if (id !== tabId || info.status !== 'complete') return;
-      const url = tab.url || '';
-      // Pages in between (Blackboard sign-in hand-off) also "complete"; wait for the record.
-      if (/^https:\/\/[^/]*qwickly\.tools\/attendance\/takerecord\/\?code=/.test(url)) finish();
-    }
-    function closed(id) {
-      if (id === tabId) finish(new Error('The attendance tab was closed'));
-    }
-    chrome.tabs.onUpdated.addListener(listener);
-    chrome.tabs.onRemoved.addListener(closed);
-  });
-}
-
-async function viaTab(urls) {
-  const results = new Map();
-  const tab = await chrome.tabs.create({ url: 'about:blank', active: false });
-  let stuck = null;
-  try {
-    for (const [courseId, url] of urls) {
-      // When one record never loaded (sign-in did not carry through), the rest will not
-      // either: do not keep a tab open for another 25 seconds per course.
-      if (stuck) {
-        results.set(courseId, { record: null, reason: `tab: ${stuck}` });
-        continue;
-      }
-      try {
-        // Listen before navigating so a fast redirect chain cannot finish unseen.
-        const loaded = waitForRecord(tab.id);
-        await chrome.tabs.update(tab.id, { url });
-        await loaded;
-        const [injection] = await chrome.scripting.executeScript({
-          target: { tabId: tab.id },
-          func: () => [location.href, document.documentElement.outerHTML],
-        });
-        const [pageUrl, html] = injection?.result || [];
-        results.set(courseId, {
-          record: parseQwicklyPage(html || ''),
-          reason: `tab: ${describe(pageUrl, html)}`,
-        });
-      } catch (error) {
-        results.set(courseId, { record: null, reason: `tab: ${error.message}` });
-        if (error.timedOut) stuck = error.message;
-      }
-    }
-  } finally {
-    await chrome.tabs.remove(tab.id).catch(() => {});
-  }
-  return results;
-}
-
 async function fetchAll({ domain, uuid, courses }) {
   const urls = courses.map((course) => [
     course.id,
@@ -130,7 +65,7 @@ async function fetchAll({ domain, uuid, courses }) {
   for (const [courseId, url] of urls) results.set(courseId, await viaFetch(url));
   const missing = urls.filter(([courseId]) => !results.get(courseId).record);
   if (missing.length)
-    for (const [id, result] of await viaTab(missing)) {
+    for (const [id, result] of await readInFrames(missing, domain, describe)) {
       const reason = `${results.get(id).reason}; ${result.reason}`;
       results.set(id, { record: result.record, reason });
     }

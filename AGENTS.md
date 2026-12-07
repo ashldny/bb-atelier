@@ -83,7 +83,9 @@ src/content-entry.js       # Content script source (native theme engine)
 src/popup/{popup,tabs,attendance,theme,savedThemes,gallery,shareTheme,themePreview,swatchMarkup,logoLoader,courseCovers,coverCrop,customSelect,dialog,fonts,textScale,settings}.js
 src/theme/{presets,palette,cssBuilder,colorUtils,colorRemap,inlineInk,themeOptions,gradesCss,courseChromeCss,panelsCss,controlsCss,closeButtonsCss,learnOriginalCss}.js
 src/content/{styles,theme,ruleRemapper,covers,fonts,textScale,streamIcons,learnMenu,attendance,attendanceCard}.js
-src/background/attendance.js   # Qwickly attendance refresh (fetch, then background-tab fallback)
+src/content/qwicklyReader.js   # registered only while reading: sends the record page from the hidden frame
+src/background/attendance.js   # Qwickly attendance refresh (fetch, then hidden-frame fallback)
+src/background/qwicklyFrame.js # hidden-frame fallback: offscreen.html + src/offscreen/offscreen.js, no tabs
 src/messaging/{themeMessaging,galleryApi}.js   # galleryApi = the only module that calls the gallery backend
 src/utils/{attendance,constants,sanitization,ui,covers,customFonts,fontCatalog,galleryConfig}.js
 supabase/migrations/       # Theme gallery schema (anon may only call gallery_* functions)

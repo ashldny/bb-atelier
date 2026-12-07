@@ -38,7 +38,7 @@ To restyle a page, Bb Atelier reads the page's own layout and stylesheets inside
 Attendance is off until you turn it on. When you do, Chrome asks you to let Bb Atelier open qwickly.tools, the site that runs Qwickly Attendance for your school.
 
 - To find this semester's courses, Bb Atelier asks Blackboard, using your existing sign-in, for your course list and your Blackboard account's ID.
-- For each course it then opens the same Qwickly attendance link that Blackboard shows in the course, and reads the absence count and absence limit from that page. Sometimes this happens in a background tab that closes by itself.
+- For each course it then opens the same Qwickly attendance link that Blackboard shows in the course, and reads the absence count and absence limit from that page. Sometimes this happens in a hidden page inside the extension; no tab is opened.
 - The results stay in your browser's extension storage and are shown only to you. They are never sent to the developer or anyone else.
 - Blackboard and Qwickly handle these requests as they would if you opened the pages yourself, under their own privacy policies.
 

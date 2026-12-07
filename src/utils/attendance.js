@@ -63,19 +63,26 @@ function pageText(html) {
 /**
  * Read a Qwickly student record page (HTML string, so it also works in the worker).
  * @returns {{ absences: number, limit: number|null } | { notConfigured: true } | null}
- *   notConfigured when the instructor has not set attendance up; null when it is not a
- *   Qwickly attendance page at all (e.g. sign-in did not carry through)
+ *   absences 0 when the record has no counter (Qwickly hides it at zero); notConfigured
+ *   when the instructor has not set attendance up; null when it is not a Qwickly
+ *   attendance page at all (e.g. sign-in did not carry through)
  */
 export function parseQwicklyPage(html) {
   const text = pageText(html);
+  if (/Attendance Not Configured/i.test(text)) return { notConfigured: true };
   const absences = text.match(/Absences:\s*(\d+(?:\.\d+)?)/i);
-  if (!absences) return /Attendance Not Configured/i.test(text) ? { notConfigured: true } : null;
+  // Qwickly leaves the counter out while there are none: a record page without one is 0.
+  const isRecord = absences || /studentRecordTable|Attendance Record|Absence Limit:/i.test(html);
+  if (!isRecord) return null;
   const list = text.match(/Absence Limit:\s*([\d.,\s]+)/i)?.[1] || '';
   const numbers = list
     .split(',')
     .map((part) => parseLimit(Math.round(Number(part.trim()))))
     .filter((number) => number != null);
-  return { absences: Number(absences[1]), limit: numbers.length ? numbers.at(-1) : null };
+  return {
+    absences: absences ? Number(absences[1]) : 0,
+    limit: numbers.length ? numbers.at(-1) : null,
+  };
 }
 
 const SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'];
