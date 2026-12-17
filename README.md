@@ -41,6 +41,8 @@
 
 It works across all of Ultra: courses, organizations, grades and progress charts, messages, calendar, and the sign-in pages.
 
+New in each version: see the [changelog](CHANGELOG.md).
+
 ## Your privacy
 
 - **No accounts, ads, analytics or tracking.**
