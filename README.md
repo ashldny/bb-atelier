@@ -46,8 +46,8 @@ It works across all of Ultra: courses, organizations, grades and progress charts
 - **No accounts, ads, analytics or tracking.**
 - Your themes, fonts and covers **stay in your browser**.
 - Bb Atelier **never collects** your courses, grades, messages or assignments.
-- Attendance is **off until you turn it on**. It reads your own record from Qwickly, and the results stay in your browser.
-- Something leaves your browser only when you choose to: browsing or sharing in the theme gallery, or sending feedback.
+- Attendance is **on by default** (turn it off in the Attendance tab). It reads your own record from Qwickly, and the results stay in your browser.
+- Apart from that, something leaves your browser only when you choose to: browsing or sharing in the theme gallery, or sending feedback.
 
 <details>
 <summary><strong>Why each permission is needed</strong></summary>
@@ -56,9 +56,10 @@ It works across all of Ultra: courses, organizations, grades and progress charts
 | Permission                    | Why                                                                                        |
 | ----------------------------- | ------------------------------------------------------------------------------------------ |
 | Blackboard sites              | Apply your theme to the pages you open                                                     |
+| `qwickly.tools`               | Read your own attendance record for the Attendance tab and card                            |
 | `storage`, `unlimitedStorage` | Save your themes, fonts, covers and images on device                                       |
 | `activeTab`, `scripting`      | Reconnect to an open Blackboard tab after an update                                        |
-| Optional site access          | Only for a school address you add yourself, or `qwickly.tools` when you turn on Attendance |
+| Optional site access          | Only for a school address you add yourself                                                 |
 
 </details>
 
@@ -77,7 +78,7 @@ If your school uses its own address, open <strong>Settings → Advanced</strong>
 <details>
 <summary><strong>Where does attendance come from?</strong></summary>
 <br />
-From <strong>Qwickly Attendance</strong>, the tool many instructors use to take attendance in Blackboard. Turn it on in the <strong>Attendance</strong> tab, and Bb Atelier reads your absences and each course's absence limit for this semester. If an instructor hasn't set a limit, you can type your own.
+From <strong>Qwickly Attendance</strong>, the tool many instructors use to take attendance in Blackboard. It's on by default: Bb Atelier reads your absences and each course's absence limit for this semester. You can also set your own limit for any course; it replaces Qwickly's.
 <br /><br />
 It works when your courses use Qwickly. Courses without it show "Not set up".
 </details>

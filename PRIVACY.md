@@ -1,6 +1,6 @@
 # Bb Atelier Privacy Policy
 
-_Last updated: 3 December 2026_
+_Last updated: 18 December 2026_
 
 This policy is also published at https://ashldny.github.io/bb-atelier/privacy.html
 
@@ -11,7 +11,8 @@ Bb Atelier is a browser extension that changes how Blackboard Ultra looks: theme
 - Bb Atelier does not collect, sell or share personal data.
 - Everything you set up stays in your own browser, unless you choose to share a theme.
 - It has no accounts, no analytics, no ads and no tracking.
-- Nothing leaves your browser unless you choose to: open the theme gallery, share a theme to it, send a feedback note, or turn on Attendance (which reads your own record from Qwickly).
+- Attendance is on by default: it asks Blackboard and Qwickly for your own attendance record. You can turn it off at any time.
+- Apart from that, nothing leaves your browser unless you choose to: open the theme gallery, share a theme to it, or send a feedback note.
 
 ## What stays in your browser
 
@@ -31,18 +32,18 @@ You can delete all of it at any time by removing the extension, or by using **Re
 
 ## What Bb Atelier reads on Blackboard pages
 
-To restyle a page, Bb Atelier reads the page's own layout and stylesheets inside your browser. On your Courses page it also reads course names and card images, only so you can choose which course gets a cover; they stay in your browser. Apart from Attendance (below), which you turn on yourself, it does not store or send your courses, grades, messages, assignments or any other content, it does not record the pages you visit, and it makes no network requests of its own while restyling.
+To restyle a page, Bb Atelier reads the page's own layout and stylesheets inside your browser. On your Courses page it also reads course names and card images, only so you can choose which course gets a cover; they stay in your browser. Apart from Attendance (below), which you can turn off, it does not store or send your courses, grades, messages, assignments or any other content, it does not record the pages you visit, and it makes no network requests of its own while restyling.
 
 ## Attendance
 
-Attendance is off until you turn it on. When you do, Chrome asks you to let Bb Atelier open qwickly.tools, the site that runs Qwickly Attendance for your school.
+Attendance is on by default, so Bb Atelier asks for access to qwickly.tools, the site that runs Qwickly Attendance for your school, when it is installed. You can turn Attendance off in the extension at any time.
 
 - To find this semester's courses, Bb Atelier asks Blackboard, using your existing sign-in, for your course list and your Blackboard account's ID.
-- For each course it then opens the same Qwickly attendance link that Blackboard shows in the course, and reads the absence count and absence limit from that page. Sometimes this happens in a hidden page inside the extension; no tab is opened.
+- For each course it then opens the same Qwickly attendance link that Blackboard shows in the course, and reads the absence count and absence limit from that page. Sometimes this happens in a hidden page inside the extension; no tab or window is opened.
 - The results stay in your browser's extension storage and are shown only to you. They are never sent to the developer or anyone else.
 - Blackboard and Qwickly handle these requests as they would if you opened the pages yourself, under their own privacy policies.
 
-Turning Attendance off in the extension removes Bb Atelier's access to qwickly.tools and deletes the saved attendance.
+Turning Attendance off in the extension stops it reading qwickly.tools and deletes the saved attendance.
 
 ## Theme gallery
 
@@ -66,9 +67,10 @@ Please don't put personal information in a feedback note.
 | Permission                    | Why it is needed                                                                               |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- |
 | Blackboard sites              | Apply your theme to the Blackboard pages you open                                              |
+| `qwickly.tools`               | Read your own attendance record from Qwickly (Attendance, on by default)                        |
 | `storage`, `unlimitedStorage` | Save your themes, fonts, covers and images on your device                                      |
 | `activeTab`, `scripting`      | Reconnect to an open Blackboard tab after an update                                            |
-| Optional site access          | Only asked for when you connect your own school address, or turn on Attendance (qwickly.tools) |
+| Optional site access          | Only asked for when you connect your own school address                                        |
 
 ## Children
 

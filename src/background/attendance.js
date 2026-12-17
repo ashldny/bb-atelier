@@ -5,20 +5,31 @@
 import {
   ATTENDANCE_ACCESS_KEY,
   ATTENDANCE_KEY,
+  ATTENDANCE_PREFS_KEY,
   QWICKLY_ORIGINS,
   cleanTerm,
   isCourseId,
   isStale,
+  normalizePrefs,
   parseQwicklyPage,
   qwicklyUrl,
 } from '../utils/attendance.js';
+import { updateStored } from '../utils/storage.js';
 import { readInFrames } from './qwicklyFrame.js';
 
 let running = null;
 
-const hasAccess = () => chrome.permissions.contains({ origins: QWICKLY_ORIGINS });
+const hasPermission = () => chrome.permissions.contains({ origins: QWICKLY_ORIGINS });
 
-/** Content scripts cannot query permissions, so the grant is mirrored into storage. */
+async function isDisabled() {
+  const { [ATTENDANCE_PREFS_KEY]: prefs } = await chrome.storage.sync.get(ATTENDANCE_PREFS_KEY);
+  return normalizePrefs(prefs).disabled;
+}
+
+/** On by default: Qwickly access ships with the extension, so only the user's "off" stops it. */
+const hasAccess = async () => (await hasPermission()) && !(await isDisabled());
+
+/** Content scripts cannot query permissions, so "attendance is on" is mirrored into storage. */
 export async function syncAttendanceAccess() {
   const granted = await hasAccess();
   await chrome.storage.local.set({ [ATTENDANCE_ACCESS_KEY]: granted });
@@ -133,8 +144,21 @@ export async function refreshAttendance(message = {}) {
   return running;
 }
 
-/** Show the popup so the user can grant Qwickly access (only the popup may ask). */
+/**
+ * "Turn on" from the Activity Stream card. With Qwickly access already granted it just
+ * switches attendance back on; otherwise the popup is shown so the user can grant it
+ * (only the popup may ask).
+ */
 export async function openAttendanceSetup() {
+  if (await hasPermission()) {
+    await updateStored('sync', ATTENDANCE_PREFS_KEY, (current) => ({
+      ...normalizePrefs(current),
+      disabled: false,
+      dismissed: false,
+    }));
+    await syncAttendanceAccess();
+    return;
+  }
   await chrome.storage.local.set({ activeTab: 'attendance' });
   try {
     await chrome.action.openPopup();

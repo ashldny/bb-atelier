@@ -56,10 +56,11 @@ test('status levels: ok, warn at 2 left, limit at 0 left, over past it', () => {
   assert.deepEqual(attendanceStatus(3, null), { left: null, level: 'none' });
 });
 
-test("Qwickly's limit wins over the user's own", () => {
+test("the user's own limit wins over Qwickly's", () => {
   const prefs = normalizePrefs({ limits: { _1_1: 8, _2_1: 6, bad: 3, _3_1: 0 } });
   assert.deepEqual(prefs.limits, { _1_1: 8, _2_1: 6 });
-  assert.deepEqual(effectiveLimit({ id: '_1_1', limit: 11 }, prefs), { limit: 11, custom: false });
+  assert.deepEqual(effectiveLimit({ id: '_1_1', limit: 11 }, prefs), { limit: 8, custom: true });
+  assert.deepEqual(effectiveLimit({ id: '_5_1', limit: 11 }, prefs), { limit: 11, custom: false });
   assert.deepEqual(effectiveLimit({ id: '_2_1', limit: null }, prefs), { limit: 6, custom: true });
   assert.deepEqual(effectiveLimit({ id: '_4_1', limit: null }, prefs), {
     limit: null,
@@ -172,7 +173,7 @@ async function attendanceSetup(t, { local = {}, sync = {}, permission = true, ht
   return { hub, ...page, $: (id) => page.document.getElementById(id) };
 }
 
-test('popup lists absences and saves a limit for a course Qwickly has none for', async (t) => {
+test('popup lists absences and saves a limit for any course', async (t) => {
   const { waitFor, change } = await import('./helpers.js');
   const page = await attendanceSetup(t, { local: { attendance, attendanceAccess: true } });
   await waitFor(() => page.$('attendanceList').children.length === 4);
@@ -182,12 +183,19 @@ test('popup lists absences and saves a limit for a course Qwickly has none for',
   assert.match(rows[2], /CMPS493.*Senior Project I.*Not set up/);
   assert.match(rows[3], /None left/);
   assert.equal(page.$('attendanceLimitsSection').hidden, false);
-  assert.equal(page.$('attendanceLimits').querySelectorAll('input').length, 1);
-  change(page.window, page.$('attendanceLimits').querySelector('input'), '6');
+  // Every course with a record gets a field, those with a Qwickly limit included.
+  assert.equal(page.$('attendanceLimits').querySelectorAll('input').length, 3);
+  assert.equal(page.$('att-limit-_1_1').placeholder, '11');
+  change(page.window, page.$('att-limit-_2_1'), '6');
   await waitFor(() => page.hub.values.sync.attendancePrefs?.limits?._2_1 === 6);
   // The list picks the new limit up straight away: 2 of 6 leaves 4.
   await waitFor(() =>
     /Data Science.*2.*6.*4 left/.test(page.$('attendanceList').children[1].textContent)
+  );
+  // And it overrides Qwickly's: 9 of 15 leaves 6.
+  change(page.window, page.$('att-limit-_1_1'), '15');
+  await waitFor(() =>
+    /Computer Vision.*9.*15.*6 left/.test(page.$('attendanceList').children[0].textContent)
   );
   assert.deepEqual(page.errors, []);
 });
@@ -211,6 +219,8 @@ test('the Activity Stream card sits above the stream with one row per course', a
   const levels = [...card.querySelectorAll('.bb-att-row')].map((row) => row.dataset.level);
   assert.deepEqual(levels, ['warn', 'none', 'none', 'limit']);
   assert.equal(card.querySelector('.bb-att-code').textContent, 'CMAI480');
+  // A course with Qwickly's limit can still get the user's own.
+  assert.equal(card.querySelector('.bb-att-row .bb-att-link').textContent, 'Edit');
   assert.doesNotMatch(card.textContent, /out of absences/);
   assert.deepEqual(page.errors, []);
 });
@@ -316,6 +326,8 @@ test('one switch at the top turns attendance on and off', async (t) => {
   assert.equal(page.$('attendanceOff').hidden, true);
   change(page.window, page.$('attendanceToggle'), false);
   await waitFor(() => page.hub.values.local.attendanceAccess === false);
+  // Qwickly access ships with the extension: "off" is remembered as a setting.
+  assert.equal(page.hub.values.sync.attendancePrefs.disabled, true);
   await waitFor(() => page.$('attendanceOn').hidden);
   assert.equal(page.$('attendanceOff').hidden, false);
   assert.equal(page.hub.values.local.attendance, undefined);
@@ -381,4 +393,23 @@ test('turning attendance off during a refresh keeps nothing', async (t) => {
     return record('');
   });
   assert.equal(hub.values.local.attendance, undefined);
+});
+
+test('attendance is on by default, stays off once turned off, and the card turns it back on', async (t) => {
+  const { createHub, createBackground, waitFor } = await import('./helpers.js');
+  const hub = createHub({ attendancePrefs: { disabled: true, dismissed: true } }, {});
+  hub.permission = true;
+  const background = await createBackground(hub);
+  t.after(() => background.close());
+  await waitFor(() => hub.values.local.attendanceAccess === false);
+  await background.window.chrome.runtime.sendMessage({ action: 'openAttendanceSetup' });
+  await waitFor(() => hub.values.local.attendanceAccess === true);
+  assert.equal(hub.values.sync.attendancePrefs.disabled, false);
+  assert.equal(hub.values.sync.attendancePrefs.dismissed, false);
+
+  const fresh = createHub({}, {});
+  fresh.permission = true;
+  const second = await createBackground(fresh);
+  t.after(() => second.close());
+  await waitFor(() => fresh.values.local.attendanceAccess === true);
 });

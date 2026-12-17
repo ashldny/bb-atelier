@@ -1,5 +1,5 @@
-// Popup Attendance tab: grants Qwickly access (only extension pages may ask), lists this
-// semester's courses with their absences, and lets the user set limits Qwickly lacks.
+// Popup Attendance tab: turns attendance on or off (on by default), lists this semester's
+// courses with their absences, and lets the user set their own limit for any course.
 import {
   ATTENDANCE_ACCESS_KEY,
   ATTENDANCE_KEY,
@@ -37,7 +37,9 @@ function limitInput(course, value) {
   const input = el('input', 'att-limit');
   Object.assign(input, { type: 'number', min: 1, max: 200, step: 1, value: value ?? '' });
   input.id = `att-limit-${course.id}`;
-  input.placeholder = '–';
+  // Blank: Qwickly's limit (shown as the placeholder) applies.
+  input.placeholder = course.limit != null ? String(course.limit) : '–';
+  if (course.limit != null) input.title = `Qwickly's limit: ${course.limit}. Clear to use it.`;
   input.setAttribute('aria-label', `Most absences allowed in ${course.label}`);
   input.addEventListener('change', () => {
     const limit = parseLimit(input.value);
@@ -51,7 +53,15 @@ function limitInput(course, value) {
       else limits[course.id] = limit;
       return { ...prefs, limits };
     })
-      .then(() => showToast(limit == null ? 'Limit cleared' : 'Limit saved'))
+      .then(() =>
+        showToast(
+          limit != null
+            ? 'Limit saved'
+            : course.limit != null
+              ? `Using Qwickly's limit (${course.limit})`
+              : 'Limit cleared'
+        )
+      )
       .catch(() => showToast('Could not save the limit', 'error'));
   });
   return input;
@@ -143,13 +153,11 @@ function renderList() {
 
 let limitsShown = null;
 
-/** One field per course Qwickly has no limit for. Rebuilt only when that set changes, so a
- * background refresh does not take the field the user is typing in. */
+/** One field per course with a record, whatever Qwickly says. Rebuilt only when that set
+ * changes, so a background refresh does not take the field the user is typing in. */
 function renderLimits() {
-  const courses = named(state.data?.courses || []).filter(
-    (course) => course.absences != null && course.limit == null
-  );
-  const key = courses.map((course) => `${course.id}:${course.label}`).join();
+  const courses = named(state.data?.courses || []).filter((course) => course.absences != null);
+  const key = courses.map((course) => `${course.id}:${course.label}:${course.limit}`).join();
   if (key === limitsShown) return;
   limitsShown = key;
   $('attendanceLimitsSection').hidden = !courses.length;
@@ -184,19 +192,21 @@ async function refresh() {
 }
 
 async function turnOn() {
+  // Granted with the extension; asking again only prompts if it was somehow taken away.
   const granted = await chrome.permissions.request({ origins: QWICKLY_ORIGINS }).catch(() => false);
   if (!granted) {
     $('attendanceToggle').checked = false;
     showToast('Qwickly access was declined', 'error');
     return;
   }
+  await savePrefs((prefs) => ({ ...prefs, disabled: false, dismissed: false }));
   await chrome.storage.local.set({ [ATTENDANCE_ACCESS_KEY]: true });
-  await savePrefs((prefs) => ({ ...prefs, dismissed: false }));
   refresh().catch(() => {});
 }
 
 async function turnOff() {
-  await chrome.permissions.remove({ origins: QWICKLY_ORIGINS }).catch(() => false);
+  // Qwickly access is part of the extension now, so "off" is a setting, not a revoked grant.
+  await savePrefs((prefs) => ({ ...prefs, disabled: true }));
   await chrome.storage.local.set({ [ATTENDANCE_ACCESS_KEY]: false });
   await chrome.storage.local.remove(ATTENDANCE_KEY);
   // Turned off on purpose: do not bring the Activity Stream invitation back.
@@ -210,10 +220,11 @@ export async function initAttendance() {
     chrome.storage.sync.get(ATTENDANCE_PREFS_KEY),
     chrome.permissions.contains({ origins: QWICKLY_ORIGINS }),
   ]);
+  const prefs = normalizePrefs(sync[ATTENDANCE_PREFS_KEY]);
   state = {
-    access: granted,
+    access: granted && !prefs.disabled,
     data: local[ATTENDANCE_KEY] || null,
-    prefs: normalizePrefs(sync[ATTENDANCE_PREFS_KEY]),
+    prefs,
   };
   render();
   // Chrome only asks for Qwickly access in answer to a click, which this change is.

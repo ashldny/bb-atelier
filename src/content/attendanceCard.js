@@ -175,7 +175,8 @@ function courseRow(course, state, actions) {
       min: 1,
       max: 200,
       step: 1,
-      value: view.custom ? view.limit : '',
+      value: view.limit ?? '',
+      placeholder: view.official != null ? String(view.official) : '',
     });
     input.setAttribute('aria-label', `Most absences allowed in ${course.label}`);
     input.setAttribute('form', form.id);
@@ -188,7 +189,11 @@ function courseRow(course, state, actions) {
     });
     const save = button('bb-att-pill', 'Save', () => form.requestSubmit());
     save.dataset.tone = 'save';
-    info.append(el('span', 'bb-att-sub', 'Most absences allowed · Esc to cancel'), form);
+    const hint =
+      view.official != null
+        ? `Most absences allowed · blank = Qwickly's ${view.official} · Esc to cancel`
+        : 'Most absences allowed · Esc to cancel';
+    info.append(el('span', 'bb-att-sub', hint), form);
     row.append(countCell(view.absences, input), save, bar(null));
     queueMicrotask(() => input.focus());
     return row;
@@ -199,16 +204,20 @@ function courseRow(course, state, actions) {
     row.append(countCell(view.absences, view.limitText), set, bar(null));
     return row;
   }
-  if (view.custom) {
-    // On the name's line: the name gives way (ellipsis) before "Your limit · Edit" does.
-    const sub = el('span', 'bb-att-sub', 'Your limit');
-    sub.append(
-      button('bb-att-link', 'Edit', () => actions.editLimit(course.id), 'Change your limit')
-    );
-    const line = el('div', 'bb-att-line');
-    line.append(name, sub);
-    info.replaceChildren(line);
-  }
+  // Any course's limit can be changed, Qwickly's included. On the name's line: the name
+  // gives way (ellipsis) before "Your limit · Edit" does.
+  const sub = el('span', 'bb-att-sub', view.custom ? 'Your limit' : null);
+  sub.append(
+    button(
+      'bb-att-link',
+      'Edit',
+      () => actions.editLimit(course.id),
+      view.custom ? 'Change your limit' : 'Set your own limit'
+    )
+  );
+  const line = el('div', 'bb-att-line');
+  line.append(name, sub);
+  info.replaceChildren(line);
   row.append(
     countCell(view.absences, view.limitText),
     pill(view.pill.text, view.pill.tone, view.pill.title),

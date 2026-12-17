@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS } from './utils/constants.js';
+import { ATTENDANCE_PREFS_KEY } from './utils/attendance.js';
 import { domainToPattern } from './utils/domains.js';
 import { migrateLegacyStorage } from './utils/migrations.js';
 import {
@@ -72,6 +73,13 @@ function ensureInitialized() {
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (
+    area === 'sync' &&
+    changes[ATTENDANCE_PREFS_KEY]?.newValue?.disabled !==
+      changes[ATTENDANCE_PREFS_KEY]?.oldValue?.disabled
+  ) {
+    syncAttendanceAccess().catch(() => {});
+  }
   if (
     area === 'sync' &&
     changes.bbTheme?.newValue?.customDomain !== changes.bbTheme?.oldValue?.customDomain

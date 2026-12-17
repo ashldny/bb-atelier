@@ -2,6 +2,7 @@
 // Attendance comes from Qwickly: each course's student record page shows
 // "Absences: 9.00" and, when the instructor set one, "Course Absence Limit: 9,10,11".
 // The last number of that list is the most absences allowed before FB (fail barred).
+// The user may set their own limit for any course; it wins over Qwickly's.
 
 export const QWICKLY_ORIGINS = ['https://*.qwickly.tools/*'];
 export const ATTENDANCE_KEY = 'attendance'; // chrome.storage.local: fetched data
@@ -13,7 +14,8 @@ const REFRESH_TIMEOUT = 5 * 60 * 1000;
 export const WARN_LEFT = 2;
 const MAX_LIMIT = 200;
 
-export const DEFAULT_ATTENDANCE_PREFS = { collapsed: false, limits: {} };
+// disabled: turned off in the popup (attendance is on by default).
+export const DEFAULT_ATTENDANCE_PREFS = { collapsed: false, disabled: false, limits: {} };
 
 export function normalizePrefs(value) {
   const prefs = {
@@ -28,6 +30,7 @@ export function normalizePrefs(value) {
   return {
     collapsed: prefs.collapsed === true,
     dismissed: prefs.dismissed === true,
+    disabled: prefs.disabled === true,
     limits,
   };
 }
@@ -184,11 +187,11 @@ export function courseCode(name) {
   return bracket.split('_').find((part) => /^[A-Z]{2,6}\d{3,4}[A-Z]?$/.test(part)) || '';
 }
 
-/** The limit that applies: Qwickly's official one wins over the user's own. */
+/** The limit that applies: the user's own wins over Qwickly's official one. */
 export function effectiveLimit(course, prefs) {
-  if (course?.limit != null) return { limit: course.limit, custom: false };
   const custom = prefs?.limits?.[course?.id];
-  return custom != null ? { limit: custom, custom: true } : { limit: null, custom: false };
+  if (custom != null) return { limit: custom, custom: true };
+  return { limit: course?.limit ?? null, custom: false };
 }
 
 /**
@@ -239,7 +242,7 @@ const PILL_TONES = { ok: 'ok', warn: 'warn', limit: 'bad', over: 'over' };
 /**
  * Everything a course row shows, so the Activity Stream card and the popup stay identical.
  * @returns {{ code: string, level: string, absences: string|null, limitText: string|null,
- *   limit: number|null, custom: boolean, fill: number|null,
+ *   limit: number|null, official: number|null, custom: boolean, fill: number|null,
  *   pill: { text: string, tone: string, title?: string } | null }}
  *   absences null: no record; limitText '–' and pill null: no limit yet (offer to set one)
  */
@@ -254,15 +257,27 @@ export function describeCourse(course, prefs) {
       absences: null,
       limitText: null,
       limit: null,
+      official: null,
       custom: false,
       fill: null,
       pill: { text, tone: 'muted', title: course.reason || missing },
     };
   }
   const { limit, custom } = effectiveLimit(course, prefs);
+  const official = course.limit ?? null;
   const absences = formatAbsences(course.absences);
   if (limit == null)
-    return { code, level: 'none', absences, limitText: '–', limit, custom, fill: null, pill: null };
+    return {
+      code,
+      level: 'none',
+      absences,
+      limitText: '–',
+      limit,
+      official,
+      custom,
+      fill: null,
+      pill: null,
+    };
   const status = attendanceStatus(course.absences, limit);
   return {
     code,
@@ -270,6 +285,7 @@ export function describeCourse(course, prefs) {
     absences,
     limitText: String(limit),
     limit,
+    official,
     custom,
     fill: Math.min(100, (course.absences / limit) * 100),
     pill: {

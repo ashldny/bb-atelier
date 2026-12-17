@@ -16,7 +16,8 @@
   "host_permissions": [
     "*://elearning.qu.edu.qa/*",
     "*://*.blackboard.com/*",
-    "*://*.ultra.blackboard.com/*"
+    "*://*.ultra.blackboard.com/*",
+    "https://*.qwickly.tools/*"
   ],
   "background": {
     "service_worker": "background.js"

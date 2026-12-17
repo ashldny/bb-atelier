@@ -13,6 +13,9 @@ function isQwicklyLink(value) {
 
 if (isQwicklyLink(src)) {
   const frame = document.createElement('iframe');
+  // No allow-popups / allow-top-navigation: whatever Blackboard's sign-in hand-off tries,
+  // it can never open a tab or window while attendance is read in the background.
+  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
   frame.src = src;
   document.body.append(frame);
 }
